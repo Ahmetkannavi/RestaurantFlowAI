@@ -32,7 +32,7 @@ try
         var product = db.Products.Find(1)!;
         product.Price = 0.10m;
         var order = new Order { RestaurantTableId = 1 };
-        order.Items.Add(new OrderItem(product, 3));
+        order.AddItem(product, 3);
         db.Orders.Add(order);
         db.SaveChanges();
         orderId = order.Id;
@@ -43,7 +43,10 @@ try
         {
             foreach (var status in new[] { OrderStatus.Pending, OrderStatus.Preparing, OrderStatus.Ready })
             {
-                order.Status = status;
+                if (status == OrderStatus.Preparing)
+                    order.StartPreparation();
+                if (status == OrderStatus.Ready)
+                    order.MarkReady();
                 db.SaveChanges();
                 Reject(otherDb, $"""
                     INSERT INTO Orders (RestaurantTableId, CreatedAt, Status)
@@ -59,9 +62,7 @@ try
         Reject(db, $"UPDATE Orders SET Status = 42 WHERE Id = {orderId}", "Geçersiz sipariş durumu kaydedildi.");
 
         product.Price = 0.20m;
-        order.Status = OrderStatus.Paid;
-        order.PaymentMethod = PaymentMethod.Card;
-        order.ClosedAt = order.CreatedAt;
+        order.Pay(PaymentMethod.Card, order.CreatedAt);
         db.SaveChanges();
         Check(!db.ActiveOrders.Any(row => row.RestaurantTableId == 1), "Ödeme sonrası masa boşalmadı.");
 
@@ -69,8 +70,7 @@ try
         db.Orders.Add(cancelled);
         db.SaveChanges();
         cancelledOrderId = cancelled.Id;
-        cancelled.Status = OrderStatus.Cancelled;
-        cancelled.ClosedAt = cancelled.CreatedAt;
+        cancelled.Cancel(cancelled.CreatedAt);
         db.SaveChanges();
         Check(!db.ActiveOrders.Any(row => row.RestaurantTableId == 1), "İptal sonrası masa boşalmadı.");
     }

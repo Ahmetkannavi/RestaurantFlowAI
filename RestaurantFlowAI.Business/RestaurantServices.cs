@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RestaurantFlowAI.Data;
+using RestaurantFlowAI.Domain;
 
 namespace RestaurantFlowAI.Business;
 
@@ -55,6 +56,10 @@ internal sealed class RestaurantStore(Func<RestaurantDbContext> createContext)
         {
             using var db = createContext();
             return operation(db);
+        }
+        catch (OrderRuleException error)
+        {
+            throw new BusinessException(error.Message, error);
         }
         catch (Exception error) when (error.GetBaseException() is SqliteException)
         {

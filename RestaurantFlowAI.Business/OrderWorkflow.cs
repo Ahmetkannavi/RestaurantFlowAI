@@ -16,61 +16,36 @@ internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
                 throw new BusinessException("Pasif masada sipariş açılamaz.");
             TableService.RequireVacant(db, tableId);
             foreach (var item in items)
-                order.Items.Add(CreateLine(db, item.ProductId, item.Quantity));
+                order.AddItem(RequireOrderable(db, item.ProductId), item.Quantity);
             db.Orders.Add(order);
         });
         return order.Id;
     }
 
     public void Add(int orderId, int productId, int quantity) => store.Write(db =>
-    {
-        var order = Find(db, orderId, OrderStatus.Pending);
-        order.Items.Add(CreateLine(db, productId, quantity));
-    });
+        Find(db, orderId).AddItem(RequireOrderable(db, productId), quantity));
 
     public void ChangeQuantity(int orderId, int itemId, int quantity) => store.Write(db =>
     {
-        var item = FindLine(db, orderId, itemId);
-        ValidateQuantity(quantity);
+        var order = Find(db, orderId);
+        var item = order.EditableItem(itemId);
         if (quantity > item.Quantity)
             RequireOrderable(db, item.ProductId);
-        item.Quantity = quantity;
+        order.ChangeQuantity(itemId, quantity);
     });
 
     public void Remove(int orderId, int itemId) =>
-        store.Write(db => db.OrderItems.Remove(FindLine(db, orderId, itemId)));
+        store.Write(db => db.OrderItems.Remove(Find(db, orderId).EditableItem(itemId)));
 
-    public void Cancel(int orderId) => store.Write(db =>
-    {
-        var order = Find(db, orderId, OrderStatus.Pending, OrderStatus.Preparing);
-        order.Status = OrderStatus.Cancelled;
-        order.ClosedAt = ClosingTime(order);
-    });
+    public void Cancel(int orderId) =>
+        store.Write(db => Find(db, orderId).Cancel(clock.GetUtcNow().UtcDateTime));
 
-    public void Start(int orderId) => store.Write(db =>
-    {
-        var order = Find(db, orderId, OrderStatus.Pending);
-        EnsureBillable(order);
-        order.Status = OrderStatus.Preparing;
-    });
+    public void Start(int orderId) => store.Write(db => Find(db, orderId).StartPreparation());
 
-    public void MarkReady(int orderId) => store.Write(db =>
-    {
-        var order = Find(db, orderId, OrderStatus.Preparing);
-        EnsureBillable(order);
-        order.Status = OrderStatus.Ready;
-    });
+    public void MarkReady(int orderId) => store.Write(db => Find(db, orderId).MarkReady());
 
-    public void Pay(int orderId, PaymentMethod method) => store.Write(db =>
-    {
-        var order = Find(db, orderId, OrderStatus.Ready);
-        EnsureBillable(order);
-        if (!Enum.IsDefined(method))
-            throw new BusinessException("Nakit veya kart seçin.");
-        order.Status = OrderStatus.Paid;
-        order.PaymentMethod = method;
-        order.ClosedAt = ClosingTime(order);
-    });
+    public void Pay(int orderId, PaymentMethod method) =>
+        store.Write(db => Find(db, orderId).Pay(method, clock.GetUtcNow().UtcDateTime));
 
     public OrderDto Bill(int orderId) => Get(orderId);
 
@@ -111,32 +86,9 @@ internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
             .Select(item => new OrderLineDto(item.Id, item.ProductId, item.Product.Name, item.Quantity, item.UnitPrice))
             .ToArray());
 
-    private DateTime ClosingTime(Order order)
-    {
-        var now = clock.GetUtcNow().UtcDateTime;
-        if (now < order.CreatedAt)
-            throw new BusinessException("Kapanış saati açılıştan önce. Sistem saatini kontrol edin.");
-        return now;
-    }
-
-    private static Order Find(RestaurantDbContext db, int orderId, params OrderStatus[] allowed)
-    {
-        var order = db.Orders.SingleOrDefault(row => row.Id == orderId)
+    private static Order Find(RestaurantDbContext db, int orderId) =>
+        db.Orders.SingleOrDefault(row => row.Id == orderId)
             ?? throw new BusinessException("Sipariş bulunamadı.");
-        if (!allowed.Contains(order.Status))
-            throw new BusinessException("Siparişin mevcut durumu bu işleme izin vermiyor.");
-        return order;
-    }
-
-    private static OrderItem FindLine(RestaurantDbContext db, int orderId, int itemId) =>
-        Find(db, orderId, OrderStatus.Pending).Items.SingleOrDefault(item => item.Id == itemId)
-            ?? throw new BusinessException("Sipariş kalemi bulunamadı.");
-
-    private static OrderItem CreateLine(RestaurantDbContext db, int productId, int quantity)
-    {
-        ValidateQuantity(quantity);
-        return new OrderItem(RequireOrderable(db, productId), quantity);
-    }
 
     private static Product RequireOrderable(RestaurantDbContext db, int productId)
     {
@@ -145,17 +97,5 @@ internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
         if (!product.IsActive || !product.Category.IsActive || product.Price <= 0)
             throw new BusinessException("Ürün ve kategorisi etkin, fiyatı pozitif olmalıdır.");
         return product;
-    }
-
-    private static void ValidateQuantity(int quantity)
-    {
-        if (quantity <= 0)
-            throw new BusinessException("Ürün adedi sıfırdan büyük olmalıdır.");
-    }
-
-    private static void EnsureBillable(Order order)
-    {
-        if (order.Items.Count == 0 || order.Items.Any(item => item.UnitPrice <= 0))
-            throw new BusinessException("Sipariş, geçerli fiyatlı ürün içermelidir.");
     }
 }
