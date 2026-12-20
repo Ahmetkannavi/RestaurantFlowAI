@@ -1,6 +1,6 @@
 # Windows Forms entegrasyonu
 
-Aşağıdaki örnekler gelecekteki DevExpress ekranları içindir. Mevcut açılış boş `MainForm` gösterir. `DevExpress.Win 26.1.5` çalışma zamanı doğrulandı. Görsel tasarımcı desteği ayrıca sınanmalıdır. [Deneme lisansı ve kullanım koşulları](../README.md#devexpress-ve-lisans)
+007B önizlemesinde standart Windows Forms ile Kontrol Paneli çalışır. Kalan altı ekran görsel onayı bekler. `DevExpress.Win 26.1.5` çalışma zamanı 007A aşamasında doğrulandı. Başvuru önizlemede kapalıdır. DevExpress geliştirme hakkı ve görsel tasarımcı desteği ayrıca doğrulanmalıdır. [Lisans](../README.md#devexpress-ve-lisans) · [Tasarım sistemi](TASARIM_SISTEMI.md)
 
 ## Modern Red Hospitality
 
@@ -16,14 +16,15 @@ Kırmızıyı geniş arka planlara yaymayın. Aşırı doygun renklerden, sert g
 
 ## Başlangıç ve yaşam süresi
 
-Uygulama açılırken bir kez `RestaurantServices` oluşturup `InitializeDatabase()` çağırın. Servis örneğini saklayın ve ekranlara yalnızca ihtiyaç duydukları arayüzleri verin. Her işlem kendi kısa ömürlü bağlamını açıp kapatır.
+Önizleme `MainForm` içinde tek bir `IDashboardService` tutar. Başlangıçta `RestaurantServices.CreateReadOnlyDashboard()` çağrılır. Her yenileme `await Task.Run(service.Get)` ile tek bir özet okur. Eksik veritabanı oluşturulmaz, geçiş uygulanmaz. Sayfa değişimi sorgu başlatmaz.
+
+Aşağıdaki örnek ileride yazma ekranları onaylandığında kullanılacak servisleri gösterir. Geçişleri kurulum sırasında, varsa doğrulanmış yedekten sonra uygulayın. Tek bir `RestaurantServices` örneğinden her ekrana yalnız ihtiyaç duyduğu arayüzü verin. İşlem başına bağlamı servis yönetir.
 
 ```csharp
 using RestaurantFlowAI.Business;
 using RestaurantFlowAI.Domain;
 
 var app = new RestaurantServices();
-app.InitializeDatabase();
 IDashboardService panel = app.Dashboard;
 var summary = panel.Get();
 var categories = app.Categories.List();
@@ -42,6 +43,8 @@ var tables = app.Tables.Available();
 | Mutfak Ekranı | `IKitchenService.List(status)`, `Start`, `MarkReady` |
 | Ödeme ve Hesap | `IPaymentService.Bill`, `Pay` |
 | Yapay Zeka | `ISalesForecastService.ForecastToday()` veya kullanıcının açık seçimiyle `ForecastDemo()` |
+
+Liste ekranı için `RecordGrid`, arama için `Feedback.Field`, satır doğrulaması için `Feedback.ValidateField` kullanılır. Silme işleminde önce `Feedback.Confirm` ile açık onay alın. Kayıt sonucunu servisten okuyup görünen listeyi yenileyin.
 
 ## Seçimden ödemeye
 

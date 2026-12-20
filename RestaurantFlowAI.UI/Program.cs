@@ -6,6 +6,7 @@ internal static class Program
     private static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new MainForm());
+        using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Application.Run(new MainForm { Icon = icon });
     }
 }

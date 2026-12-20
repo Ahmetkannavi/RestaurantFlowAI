@@ -4,11 +4,14 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>RestaurantFlowAI.ico</ApplicationIcon>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
+  <!-- Deneme dosyaları önizlemeye girmez. Yalnızca geliştirme hakkı doğrulanınca etkinleştirilir. -->
+  <ItemGroup Condition="'$(UseLicensedDevExpress)' == 'true'">
     <PackageReference Include="DevExpress.Win" Version="26.1.5" />
   </ItemGroup>
 

@@ -47,7 +47,7 @@ erDiagram
 
 ## Kurulum ve yükseltme
 
-Depo kökünde `dotnet tool restore` ve ardından `dotnet ef database update --project RestaurantFlowAI.Data --startup-project RestaurantFlowAI.Data` çalıştırılır. Aynı iş için uygulama katmanında `RestaurantServices.InitializeDatabase()` kullanılabilir. Mevcut boş ana form bu çağrıyı yapmaz.
+Depo kökünde `dotnet tool restore` ve ardından `dotnet ef database update --project RestaurantFlowAI.Data --startup-project RestaurantFlowAI.Data` çalıştırılır. Aynı iş için uygulama katmanında `RestaurantServices.InitializeDatabase()` kullanılabilir. 007B önizlemesi bu çağrıyı yapmaz. `OpenReadOnly()` mevcut dosyayı `Mode=ReadOnly` ile açar. Dosya bulunamazsa panel hata gösterir. SQLite, WAL kipinde okuma sırasında da `-shm` ve `-wal` yardımcı dosyalarını oluşturabilir.
 
 | Geçiş | İşlev |
 | --- | --- |

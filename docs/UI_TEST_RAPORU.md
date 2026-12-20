@@ -1,0 +1,56 @@
+# 007B masaüstü sınama raporu
+
+20 Aralık 2026 · Windows x64 · .NET SDK 10.0.401 · .NET 10.0.16. Kapsam tek bilgisayarda çalışan, salt okunur Windows Forms önizlemesidir.
+
+## Derleme ve otomatik kontroller
+
+| Denetim | Sonuç |
+| --- | --- |
+| Debug ve Release | İki derlemede de 0 hata, 0 uyarı |
+| xUnit | Her iki yapılandırmada aynı 25 test geçti. Atlanan veya başarısız test yok. |
+| `tests/DatabaseSmoke.cs` | Geçişler, kalıcılık, tanıtım verisi, kuruş hesabı ve kısıtlar geçti. EF Core bekleyen model değişikliği bildirmedi. |
+| `tests/UiSmoke.cs` | Boş veritabanı, altı geçici sayfa, çift yenileme, okuma sırasında sayfa geçişi, listeler, iş ve teknik hata ayrımı, yeniden deneme, yerleşim ve kapanış geçti. |
+| Çıktı taraması | Varsayılan Debug ve Release dizinlerinde DevExpress dosyası, lisans veya veritabanı yok. |
+
+Arayüz denetimi geçici SQLite dosyasında gerçek servislerle bir ödeme ve açık sipariş oluşturur. 3 × 19,95 TL için ciro 59,85 TL, etkin sipariş sayısı 1 olarak doğrulandı. Bu test dosyası kapanışta silinir. Özel sınamalar 25 xUnit örneğinden ayrıdır.
+
+```powershell
+dotnet build RestaurantFlowAI.sln -c Debug
+dotnet test RestaurantFlowAI.sln -c Debug --no-build
+dotnet build RestaurantFlowAI.sln -c Release
+dotnet test RestaurantFlowAI.sln -c Release --no-build
+dotnet run --file tests/DatabaseSmoke.cs
+dotnet run --file tests/UiSmoke.cs
+dotnet run --file tests/UiSmoke.cs -- --96dpi
+```
+
+## Görsel inceleme
+
+Gerçek Debug ve Release uygulamaları açıldı. Menü, Alt+1, Alt+5, Alt+7, geri dönüş, Tab, F5, Yenile, grafik, büyütme, normal boyuta dönüş, daraltma, kaydırma ve kapanış denendi. Son güncelleme saati değişti. Türkçe metinler, ₺0,00, üç boş masa, yedi sıfır satış noktası ve iki boş liste incelendi.
+
+| Ortam | Gözlem |
+| --- | --- |
+| Gerçek ekran 1920×1080, %125, 120 DPI | Normal ve büyütülmüş görünümde altı kart yan yana. Daraltıldığında iki satır, listeler alt alta ve erişilebilir dikey kaydırma. |
+| Otomatik form, 120 DPI | 1246×738 alt sınırı, 1366×768 ve 1920×1080 pencere boyutları sınandı. Dar boyutta dikey kaydırma var. |
+| 96 DPI uyumluluk denemesi | 1000×600 ve 1366×768 sınandı. 1366×768 boyutunda kaydırma gerekmedi. Windows ölçeği fiziksel olarak %100’e değiştirilmedi. |
+
+Görüntüler yerel `artifacts/007B/preview/` klasöründedir. `01-kontrol-paneli.jpeg`, `02-mutfak-secimi.jpeg`, `03-dar-pencere.jpeg`, `04-bos-listeler.jpeg` ve `05-ana-pencere.jpeg` doğrudan uygulama penceresinden alındı. Yakalama aracı boyutları mantıksal piksel olarak bildirir. Görüntüler Git kapsamı dışındadır.
+
+## İnceleme bulguları ve düzeltmeler
+
+`ponytail-review` ve `ponytail-audit` ile giriş, veri erişimi, para, hata, olaylar ve kaynak ömrü incelendi. Açık kritik veya yüksek öncelikli kod bulgusu saptanmadı.
+
+| Öncelik | Gözlenen sorun | Düzeltme |
+| --- | --- | --- |
+| Orta | %125 ölçekte alt yükseklik 801 piksele çıkıp 768 pikseli aşıyordu. | Alt sınır ve küçük menü aralıkları azaltıldı. 1366×768 yeniden sınandı. |
+| Orta | En dar boyutta Sipariş ve Masa başlıkları ile saat kısalıyordu. | İki liste tam genişliğe alındı. Sütun genişliği otomatik denetime eklendi. |
+| Orta | Yükselen satış çizgisi önceki günün tutarıyla kesişiyordu. | Tutarlar çizim alanının altına taşındı. Dar alanda seçili günün tutarı başlıkta gösterilir. |
+| Orta | Tıklama sonrasında oklar menüye gidiyordu. Ardından hareketsiz imleç klavye seçimini geri alabiliyordu. | Tıklama odağı grafiğe taşır. Aynı güne ait yinelenen imleç iletileri atlanır. Son sürümde 16 Aralık seçildi, sağ okla 17 Aralık’a ve sol okla 16 Aralık’a dönüldü. Odak çerçevesi 2 birime çıkarıldı. |
+
+## Veri, kaynaklar ve sınırlar
+
+- Kullanıcı veritabanı öncesinde ve sonrasında aynı SHA-256 değerini verdi. Üç geçiş, dört yabancı anahtar, dört benzersiz indeks ve yedi tetikleyici korundu. Bütünlük `ok`, yabancı anahtar ihlali 0. İki kategori, üç ürün, üç masa, sıfır sipariş ve sıfır kalem var.
+- Yazma veya yükseltme gerekmediği için kullanıcı dosyasında yedekleme ve değişiklik yapılmadı. SQLite yardımcı günlükleri oluştu. Deneme kayıtları yalnızca geçici veritabanındaydı.
+- Bir yenileme tek `Get` çağrısı yapar. Kısa ömürlü bağlam arka planda kapanır. Sayfa geçişi ek okuma yapmaz. Aynı anda ikinci istek başlatılmaz. Boyama kaynakları ve ipuçları bırakılır.
+- Son 120 DPI sınamasında geçici veritabanıyla ilk okuma ve panelin bağlanması 224 ms sürdü. Bu süre süreç açılışını içermez. Gerçek Release penceresi açıkken tek ölçümde çalışma kümesi yaklaşık 108 MiB idi. Uzun süreli yük veya bellek testi yapılmadı.
+- DevExpress ile geliştirme hakkı açık bir engeldir. [Lisans sınırları](../README.md#devexpress-ve-lisans) geçerlidir. Görsel tasarımcıda DevExpress kullanımı, çoklu monitörde DPI geçişi, ekran okuyucu, yüksek yük ve ilerideki düzenleme formları ayrıca sınanmalıdır.

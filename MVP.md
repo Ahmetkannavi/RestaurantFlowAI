@@ -4,19 +4,19 @@
 
 ## Mevcut durum
 
-Dört üretim projesi, SQLite ve EF Core geçişleri, iş servisleri, yerel ML.NET tahmini ve otomatik testler hazır. Siparişten ödeme ve masa boşaltmaya kadar akış servisler üzerinden sınandı. DevExpress WinForms deneme kurulumu ve çalışma zamanı uyumluluğu doğrulandı. Windows Forms başlangıcı boş ana pencereyi açar. Ekran geliştirme için uygun lisans, ardından servis bağlantıları ve görsel işlev testleri gerekiyor.
+Dört üretim projesi, SQLite ve EF Core geçişleri, iş servisleri, yerel ML.NET tahmini ve otomatik testler hazır. Siparişten ödeme ve masa boşaltmaya kadar akış servisler üzerinden sınandı. DevExpress WinForms deneme kurulumu ve çalışma zamanı uyumluluğu doğrulandı. Windows Forms önizlemesinde [Kontrol Paneli](docs/UI_TEST_RAPORU.md) gerçek kayıtları salt okunur gösterir. Diğer altı ekranın içeriği, uçtan uca görsel akış ve lisanslı DevExpress denetimleri bekliyor.
 
 ## Teknoloji yığını
 
 - C# ve .NET 10, Visual Studio 2026, Windows Forms
-- DevExpress WinForms (zorunlu, UI projesinde `DevExpress.Win 26.1.5`, [deneme koşulları](README.md#devexpress-ve-lisans))
+- DevExpress WinForms (zorunlu, UI projesinde koşullu `DevExpress.Win 26.1.5` başvurusu, [deneme koşulları](README.md#devexpress-ve-lisans))
 - SQLite ve Entity Framework Core
 - ML.NET 5.0.1 (yerel SDCA regresyonu)
 - Git ve GitHub
 
 ## Onaylı görsel kimlik
 
-**Modern Red Hospitality** ve Segoe UI kullanılacak. Hedef dağılım yaklaşık %60 beyaz ve açık nötr yüzeyler, %30 antrasit ve gri, %10 mat kırmızı vurgudur.
+[Modern Red Hospitality](docs/TASARIM_SISTEMI.md) ve Segoe UI önizlemede uygulanır. Hedef dağılım yaklaşık %60 beyaz ve açık nötr yüzeyler, %30 antrasit ve gri, %10 mat kırmızı vurgudur.
 
 | Kullanım | Renk |
 | --- | --- |

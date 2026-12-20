@@ -23,6 +23,8 @@ public sealed class RestaurantDbContext(DbContextOptions<RestaurantDbContext> op
     {
     }
 
+    public static RestaurantDbContext OpenReadOnly() => new(CreateDefaultOptions(readOnly: true));
+
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<RestaurantTable> RestaurantTables => Set<RestaurantTable>();
@@ -136,7 +138,7 @@ public sealed class RestaurantDbContext(DbContextOptions<RestaurantDbContext> op
             ? value.Ticks
             : throw new ArgumentException("Sipariş tarihleri UTC olmalıdır.", nameof(value));
 
-    private static DbContextOptions<RestaurantDbContext> CreateDefaultOptions()
+    private static DbContextOptions<RestaurantDbContext> CreateDefaultOptions(bool readOnly = false)
     {
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         if (string.IsNullOrEmpty(localAppData))
@@ -145,11 +147,13 @@ public sealed class RestaurantDbContext(DbContextOptions<RestaurantDbContext> op
         }
 
         var directory = Path.Combine(localAppData, "RestaurantFlowAI");
-        Directory.CreateDirectory(directory);
+        if (!readOnly)
+            Directory.CreateDirectory(directory);
 
         var connectionString = new SqliteConnectionStringBuilder
         {
             DataSource = Path.Combine(directory, "restaurantflowai.db"),
+            Mode = readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWriteCreate,
             ForeignKeys = true
         };
 

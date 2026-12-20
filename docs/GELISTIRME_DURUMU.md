@@ -18,4 +18,19 @@ Dal `feature/backend-ai-integration`. Temel sürüm `9b2e1b3`. Her satır kendi 
 
 007A denetimi tamamlandı ve geliştirme dalına gönderim onaylandı. Mevcut yerel veritabanı salt okunur incelendi. Deneme bitişi 18 Ocak 2027. Uygulama geliştirme hakkı henüz doğrulanmadı. Deneme dosyalarının yeniden dağıtımı yasaktır. [Lisans koşulları](../README.md#devexpress-ve-lisans)
 
-Grafik ekranlar bekliyor. `main` dalına birleştirme için ayrıca onay gerekiyor.
+## 007B · Masaüstü önizlemesi
+
+Başlangıç kaydı `d5463b1`. Birleştirme ve gönderim için ayrı onay gerekiyor.
+
+| Aşama | Tamamlanan iş ve doğrulama |
+| --- | --- |
+| A · İlk denetim | Dal temizdi. Belgeler, UI, servis sözleşmeleri ve SQLite kurulumu incelendi. 26.1.5 geri yüklemesi, Debug derlemesi ve başlangıç denemesi geçti. Üç geçiş ve yedi tetikleyici doğrulandı. |
+| B · Tasarım sistemi | UI içinde `Theme.cs`, `Symbols.cs` ve `Controls.cs` ile palet, tipografi, simgeler ve etkileşimler tanımlandı. |
+| C · Ana pencere | `MainForm`, tasarımcı dosyası, `Program.cs`, `Shell.cs` ve UI projesi güncellendi. Özgün `RestaurantFlowAI.ico`, tek pencerede yedi hedef ve klavye geçişleri hazırlandı. |
+| D · Kontrol paneli | `Dashboard.cs` ve `Charts.cs` tek servis sonucunu gösteriyor. `RestaurantServices.cs` ve `RestaurantDbContext.cs` salt okunur açılış sağlıyor. |
+| E · Kullanıcı etkileşimleri | F5, Alt+1…7, yükleme, son güncelleme, hata, boş durum, tablo ve alan bileşenleri hazır. |
+| F · Masaüstü | Gerçek pencerede navigasyon, yenileme ve boyutlar incelendi. Asgari yükseklik, dar tablo başlıkları, grafik etiketleri ve odak düzeltildi. |
+| G · Sınama ve inceleme | Debug ve Release derlemeleri uyarısız geçti. Her ikisinde 25/25 test başarılı. SQLite denetimi, model uyumu ve yeni `tests/UiSmoke.cs` geçti. Kullanıcı veritabanının özeti değişmedi. |
+| H · Teslim | README, MVP, mimari, veritabanı ve entegrasyon belgeleri güncellendi. [Tasarım sistemi](TASARIM_SISTEMI.md) ve [UI sınama raporu](UI_TEST_RAPORU.md) eklendi. Beş görüntü yerel `artifacts/007B/preview/` klasöründe. |
+
+**Mevcut aşama H** — Kontrol Paneli görsel onayı bekliyor. Önizleme standart Windows Forms kullanıyor. DevExpress geliştirme hakkı doğrulanmadı. Görsel onay ve uygun lisans sonrasında ilk öneri Menü Yönetimi ekranıdır. Kalan altı ekranın işlevleri bu sürümde bağlı değildir.

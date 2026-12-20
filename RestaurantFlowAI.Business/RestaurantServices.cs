@@ -11,6 +11,9 @@ public sealed class RestaurantServices
 
     public void InitializeDatabase() => store.Initialize();
 
+    public static IDashboardService CreateReadOnlyDashboard() =>
+        new DashboardService(new RestaurantStore(RestaurantDbContext.OpenReadOnly), TimeProvider.System);
+
     public ICategoryService Categories { get; }
     public IProductService Products { get; }
     public ITableService Tables { get; }

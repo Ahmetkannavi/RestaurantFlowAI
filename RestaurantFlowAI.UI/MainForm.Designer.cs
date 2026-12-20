@@ -5,11 +5,13 @@ partial class MainForm
     private void InitializeComponent()
     {
         SuspendLayout();
-        AutoScaleDimensions = new SizeF(7F, 15F);
-        AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(800, 450);
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        Size = new Size(1366, 768);
+        MinimumSize = new Size(1000, 600);
+        StartPosition = FormStartPosition.CenterScreen;
         Name = "MainForm";
-        Text = "Yapay Zeka Destekli Entegre Restoran ve Kafe Yönetim Sistemi";
+        Text = "RestaurantFlow AI";
         ResumeLayout(false);
     }
 }
