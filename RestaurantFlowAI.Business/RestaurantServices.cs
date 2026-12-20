@@ -12,6 +12,7 @@ public sealed class RestaurantServices
     public IOrderService Orders { get; }
     public IKitchenService Kitchen { get; }
     public IPaymentService Payments { get; }
+    public IDashboardService Dashboard { get; }
 
     public RestaurantServices(Func<RestaurantDbContext>? createContext = null, TimeProvider? clock = null)
     {
@@ -19,10 +20,12 @@ public sealed class RestaurantServices
         Categories = new CategoryService(store);
         Products = new ProductService(store);
         Tables = new TableService(store);
-        var workflow = new OrderWorkflow(store, clock ?? TimeProvider.System);
+        clock ??= TimeProvider.System;
+        var workflow = new OrderWorkflow(store, clock);
         Orders = workflow;
         Kitchen = workflow;
         Payments = workflow;
+        Dashboard = new DashboardService(store, clock);
     }
 }
 
