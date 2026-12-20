@@ -1,0 +1,65 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using RestaurantFlowAI.Data;
+
+namespace RestaurantFlowAI.Business;
+
+public sealed class RestaurantServices
+{
+    public ICategoryService Categories { get; }
+    public IProductService Products { get; }
+    public ITableService Tables { get; }
+
+    public RestaurantServices(Func<RestaurantDbContext>? createContext = null)
+    {
+        var store = new RestaurantStore(createContext ?? (() => new RestaurantDbContext()));
+        Categories = new CategoryService(store);
+        Products = new ProductService(store);
+        Tables = new TableService(store);
+    }
+}
+
+public sealed class BusinessException(string message, Exception? inner = null) : Exception(message, inner);
+
+// Her çağrı kendi bağlamını kullanır. Yazma kilidi, kurallar okunmadan önce alınır.
+internal sealed class RestaurantStore(Func<RestaurantDbContext> createContext)
+{
+    public T Read<T>(Func<RestaurantDbContext, T> query) => Execute(db =>
+    {
+        db.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
+        return query(db);
+    });
+
+    public void Write(Action<RestaurantDbContext> change) => Execute(db =>
+    {
+        using var transaction = db.Database.BeginTransaction();
+        change(db);
+        db.SaveChanges();
+        transaction.Commit();
+        return true;
+    });
+
+    private T Execute<T>(Func<RestaurantDbContext, T> operation)
+    {
+        try
+        {
+            using var db = createContext();
+            return operation(db);
+        }
+        catch (Exception error) when (error.GetBaseException() is SqliteException)
+        {
+            var cause = (SqliteException)error.GetBaseException();
+            var message = cause.SqliteErrorCode switch
+            {
+                5 or 6 => "Veritabanı meşgul. Lütfen yeniden deneyin.",
+                19 => "İşlem kayıt bütünlüğünü bozuyor. Bilgileri yenileyip tekrar deneyin.",
+                _ => "Veritabanı işlemi tamamlanamadı. Dosya erişimini ve geçişleri denetleyin."
+            };
+            throw new BusinessException(message, error);
+        }
+        catch (DbUpdateConcurrencyException error)
+        {
+            throw new BusinessException("Kayıt başka bir işlemle değişti. Listeyi yenileyin.", error);
+        }
+    }
+}

@@ -4,6 +4,7 @@ Dal `feature/backend-ai-integration`. Temel sürüm `9b2e1b3`. Her satır kendi 
 
 | Aşama | Tamamlanan iş ve doğrulama | Sıradaki iş |
 | --- | --- | --- |
-| A | Yüklenmeyen kalemlerde sıfır toplam ve geçmişi değiştirme hataları tekrarlandı, düzeltildi. İki geçiş, yinelenen kurulum, veri sınırları, kalıcılık ve Debug derlemesi geçti. | B için menü, masa, sipariş ve istatistik servisleri |
+| A (1804fa5) | Yüklenmeyen kalemlerde sıfır toplam ve geçmişi değiştirme hataları tekrarlandı, düzeltildi. İki geçiş, yinelenen kurulum, veri sınırları, kalıcılık ve Debug derlemesi geçti. | B için menü, masa, sipariş ve istatistik servisleri |
+| B1 | Menü ve masa işlemleri, Türkçe ad denetimi ve etkinlik kuralları tamamlandı. Yalıtılmış SQLite ile 6 test geçti. | Sipariş, mutfak ve ödeme |
 
-Güncel aşama A tamamlandı. Bilinen engel yok. B–H bekliyor. Gerçek veritabanını güncellemek için ileride iki geçişi uygulayın.
+B sürüyor. Test altyapısı servislerle birlikte kuruldu. Bilinen engel yok. Sonraki işler B2–H.
