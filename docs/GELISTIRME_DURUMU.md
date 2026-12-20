@@ -13,6 +13,9 @@ Dal `feature/backend-ai-integration`. Temel sürüm `9b2e1b3`. Her satır kendi 
 | E (f4531c4) | ML.NET SDCA, geçici veritabanındaki ödemeler ve ayrı sentetik seriyle sınandı. 22 test geçti. Sentetik MAE 246,00 TL, RMSE 309,12 TL. | UI sözleşmelerini ve kurulumu belgele |
 | F (5abf4a0) | Başlatma, Türkçe etiketler ve ekran eşlemesi hazır. Debug derlemesi ve 22 test geçti. Mevcut WinForms başlangıcı korundu. | Bağımsız bulguları ve kalite denetimini tamamla |
 | G (f15fdb1) | Bağımsız inceleme ve denetim bulguları giderildi. Ürün ve masa etiketi geçişi eklendi. Debug ve Release ayrı ayrı 25/25 geçti. SQLite denetimi ve geçiş uyumu başarılı. | Belgeleri ve teslim doğrulamasını tamamla |
-| H | README, MVP ve dokuz teknik belge güncellendi. Yerel bağlantılar, kod blokları ve Git farkı kontrol edildi. | Onaydan sonra DevExpress ve ilk ekran bağlantısı |
+| H (0c1d9ec) | README, MVP ve dokuz teknik belge güncellendi. Yerel bağlantılar, kod blokları ve Git farkı kontrol edildi. | DevExpress çalışma zamanını doğrula |
+| 007A | DevExpress.Win 26.1.5, üç yerel geçiş ve yedi tetikleyici doğrulandı. Debug ve Release açıldı, her birinde 25/25 test geçti. Modern Red Hospitality belgelendi. | Uygun geliştirme lisansını ve tasarımcı desteğini doğrula |
 
-A–H tamamlandı. Görev kapsamını engelleyen açık sorun yok. Geçişler yalnızca geçici dosyalarda denendi. Sonraki geliştirmede önce DevExpress kurulumunu, ardından masa seçiminden ödeme kaydına kadar ekran entegrasyonunu doğrulayın. Birleştirme ve çekme isteği için ayrıca onay gerekiyor.
+007A denetimi tamamlandı ve geliştirme dalına gönderim onaylandı. Mevcut yerel veritabanı salt okunur incelendi. Deneme bitişi 18 Ocak 2027. Uygulama geliştirme hakkı henüz doğrulanmadı. Deneme dosyalarının yeniden dağıtımı yasaktır. [Lisans koşulları](../README.md#devexpress-ve-lisans)
+
+Grafik ekranlar bekliyor. `main` dalına birleştirme için ayrıca onay gerekiyor.

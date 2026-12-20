@@ -11,10 +11,12 @@
 ## Dil ve görsel kimlik
 
 - Teknik tanımlayıcıları İngilizce yaz. Kod yorumlarını, belgeleri ve kullanıcıya gösterilen metinleri Türkçe yaz.
-- Modern Hospitality görsel kimliğini uygula. Ana renk `#0F172A`, ikincil renk `#10B981`, arka plan `#F1F5F9`, beyaz `#FFFFFF` ve yazı tipi Segoe UI.
+- Sonraki her arayüz uygulama görevinde yerel `frontend-design` ve `ui-ux-pro-max` becerilerinin `SKILL.md` dosyalarını oku ve uygula.
+- [Modern Red Hospitality](docs/UI_ENTEGRASYON_REHBERI.md#modern-red-hospitality) kimliğini ve Segoe UI yazı tipini kullan. Yaklaşık %60 açık yüzey, %30 antrasit ve gri, %10 mat kırmızı vurgu hedefle. Durumları erişilebilir Türkçe metinlerle belirt.
 
 ## Git ve doğrulama
 
 - Gizli bilgileri, parolaları veya API anahtarlarını asla Git geçmişine ekleme. Açık onay olmadan commit oluşturma veya uzak depoya gönderim yapma.
+- DevExpress ikili dosyalarını, kurulum paketlerini ve lisans bilgilerini depoya ekleme. Deneme yalnızca değerlendirme amaçlıdır. Uygulama geliştirmeden veya dosya dağıtmadan önce ilgili kullanım hakkını doğrula.
 - Her uygulama görevinin sonunda çözümü derle ve değişiklikle ilgili işlevleri test et. Test etmediğin işlevlerin çalıştığını iddia etme.
 - Değiştirilen dosyaları, derleme ve test sonuçlarını, açık sorunları ve riskleri bildir.

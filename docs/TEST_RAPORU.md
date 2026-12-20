@@ -14,6 +14,16 @@
 
 İki yapılandırma aynı 25 örneği çalıştırır. Bağımsız SQLite denetimi bu sayıya dahil değildir.
 
+## Görev 007A doğrulaması
+
+20 Aralık 2026 tarihinde `DevExpress.Win 26.1.5` başvurusuyla beş proje yeniden geri yüklendi. Artımlı derleme kapalıyken Debug ve Release derlemeleri 0 hata ve 0 uyarıyla tamamlandı. Her yapılandırmada 25 testin tamamı geçti. Bağımsız SQLite testi geçti ve EF Core bekleyen model değişikliği bildirmedi.
+
+Her iki çalıştırılabilir dosya da beklenen Türkçe başlıklı ana pencereyi açtı, yanıt verdi ve 0 koduyla kapandı. Ayrı bir yükleme denetiminde .NET 10.0.16 altında `DevExpress.XtraGrid.GridControl` türünün Windows Forms denetimi olduğu doğrulandı. Ana forma geçici kontrol eklenmedi. Görsel tasarımcıda sürükle bırak işlemi ve ekran işlevleri bu denetimin dışında kaldı.
+
+Yerel uygulama veritabanı salt okunur açıldı. Üç geçiş, dört yabancı anahtar, dört benzersiz indeks ve geçişlerdeki SQL ile eşleşen yedi tetikleyici bulundu. Bütünlük sonucu `ok`, yabancı anahtar ihlali sayısı 0. İki kategori, üç ürün, üç masa, sıfır sipariş ve sıfır kalem vardı. Yazma sınamaları geçici SQLite dosyalarında çalıştırıldı.
+
+## Otomatik test kapsamı
+
 | Test sınıfı | Sayı | Kapsam |
 | --- | ---: | --- |
 | `MenuTests` | 6 | Menü ve masa işlemleri, Unicode, yinelenen ad ve numara, kapasite ve fiyat sınırları |

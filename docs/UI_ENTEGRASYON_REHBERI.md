@@ -1,6 +1,18 @@
 # Windows Forms entegrasyonu
 
-Aşağıdaki örnekler gelecekteki DevExpress ekranları içindir. Mevcut açılış boş `MainForm` gösterir.
+Aşağıdaki örnekler gelecekteki DevExpress ekranları içindir. Mevcut açılış boş `MainForm` gösterir. `DevExpress.Win 26.1.5` çalışma zamanı doğrulandı. Görsel tasarımcı desteği ayrıca sınanmalıdır. [Deneme lisansı ve kullanım koşulları](../README.md#devexpress-ve-lisans)
+
+## Modern Red Hospitality
+
+Sonraki her UI uygulama görevinde yerel `frontend-design` ve `ui-ux-pro-max` becerilerini okuyup uygulayın. Yazı tipi Segoe UI'dır.
+
+| Yaklaşık pay | Kullanım |
+| --- | --- |
+| %60 | Genel zemin `#FAFAFA`, beyaz içerik yüzeyleri `#FFFFFF`, açık gri bölümler `#F5F5F5` |
+| %30 | Antrasit `#202020`, ikincil metin `#737373`, kenarlıklar `#E5E5E5` |
+| %10 | Birincil eylem ve seçili öğe gibi küçük vurgularda mat kırmızı `#B91C1C` |
+
+Kırmızıyı geniş arka planlara yaymayın. Aşırı doygun renklerden, sert geçişlerden ve yorucu efektlerden kaçının. Durum renklerini seyrek kullanın. Örneğin masada “Dolu” veya “Müsait” metni de görünsün. İkincil metni beyaz yüzeyde kullanın ve her durumun kontrastını kontrol edin.
 
 ## Başlangıç ve yaşam süresi
 
@@ -51,4 +63,3 @@ Her satır ayrı bir kullanıcı işlemine karşılık gelir. Sepet için kalem 
 - `StatusLabel`, `PaymentLabel`, `CreatedAtLocal` ve `ClosedAtLocal` alanları gösterime hazırdır. Tutarları `value.ToString("C2", CultureInfo.GetCultureInfo("tr-TR"))` ile biçimlendirin. Bunun için `System.Globalization` kullanın.
 - Doğrulamada `BusinessException.Message` gösterin. Diğer hatalarda kullanıcıya kısa bir Türkçe hata gösterin. İç hata ve bağlantı ayrıntılarını formda görüntülemeyin.
 - Eğitim ve uzun sorguları arayüz iş parçacığı dışında çalıştırın. Örneğin `var forecast = await Task.Run(app.Forecasts.ForecastToday);`. Yetersiz geçmişte gösterim verisine kendiliğinden geçmeyin. `SourceLabel`, hedef tarih, MAE ve RMSE değerlerini iki yöntem için gösterin.
-- DevExpress kurulumu sonrasında Segoe UI, ana renk `#0F172A`, ikincil renk `#10B981`, arka plan `#F1F5F9` ve beyaz `#FFFFFF` kullanın.

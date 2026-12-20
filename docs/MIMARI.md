@@ -15,7 +15,7 @@ flowchart LR
 - **Domain** sipariş, kalem, kategori, ürün ve masayı tanımlar. Durum geçişleri, fiyat kopyası ve kuruş sınırları burada korunur. EF Core başvurusu yoktur.
 - **Data** ilişkileri, kısıtları, parasal ve zamansal dönüşümleri, geçişleri ve SQLite konumunu yönetir.
 - **Business** servis arayüzlerini, DTO'ları, iş akışlarını, zaman dilimini, istatistikleri ve yerel tahmini sunar. `RestaurantServices` açık kurucu bağımlılıklarıyla servisleri birleştirir.
-- **UI** mevcut Windows Forms başlangıcını içerir. Planlanan DevExpress ekranlarının bağlantıları [entegrasyon rehberinde](UI_ENTEGRASYON_REHBERI.md) yer alır.
+- **UI** Windows Forms başlangıcını ve `DevExpress.Win 26.1.5` çalışma zamanı başvurusunu içerir. Boş ana formun açılışında veritabanı geçişi çalıştırılmaz. Planlanan ekranlar ve görsel kimlik [entegrasyon rehberinde](UI_ENTEGRASYON_REHBERI.md) yer alır.
 - **Tests** aynı servisleri geçici SQLite dosyaları ve denetlenebilir saatle çalıştırır. `tests/DatabaseSmoke.cs` ayrıca bağımsız bir dosya tabanlı .NET uygulamasıdır.
 
 ## İşlem sınırı

@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="DevExpress.Win" Version="26.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\RestaurantFlowAI.Business\RestaurantFlowAI.Business.csproj" />
     <ProjectReference Include="..\RestaurantFlowAI.Domain\RestaurantFlowAI.Domain.csproj" />
   </ItemGroup>

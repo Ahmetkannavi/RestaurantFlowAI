@@ -6,7 +6,13 @@
 
 Menü ve masa yönetimi, sipariş, mutfak, yerel ödeme kaydı ve kontrol paneli servisleri SQLite üzerinde çalışır. ML.NET ile günlük ciro tahmini için ödenmiş sipariş geçmişi veya açıkça seçilen sentetik gösterim kullanılabilir.
 
-**Ekran durumu** — Visual Studio başlangıç projesi `RestaurantFlowAI.UI` boş bir Windows Forms ana penceresi açar. Zorunlu DevExpress kurulumu ve grafik ekranların servislere bağlanması sonraki aşamadadır.
+**Ekran durumu** — Visual Studio başlangıç projesi `RestaurantFlowAI.UI` boş bir Windows Forms ana penceresi açar. DevExpress çalışma zamanı başvurusu hazırdır. [Modern Red Hospitality](docs/UI_ENTEGRASYON_REHBERI.md#modern-red-hospitality) ekranları ve servis bağlantıları planlanmaktadır.
+
+## DevExpress ve lisans
+
+UI projesi `net10.0-windows` hedefinde `DevExpress.Win 26.1.5` kullanır. Doğrulanan bilgisayarda `DevExpress 26.1 Local` NuGet kaynağı ve çevrimdışı paketler kuruludur. Başka bir makinede geri yükleme için aynı sürüme erişebilen yetkili bir paket kaynağı gerekir. Çalışma zamanı paketi ile Visual Studio tasarımcı desteği ayrı değerlendirilir. [Paket açıklaması](https://www.nuget.org/packages/DevExpress.Win/26.1.5) · [Uyumluluk tablosu](https://docs.devexpress.com/WindowsForms/401191/dotnet-core-support)
+
+20 Aralık 2026 denetiminde DevExpress lisans penceresi deneme bitişini **18 Ocak 2027** olarak gösterdi. Bu tarih denetlenen kuruluma aittir. WinForms sözleşmesinin 1.4 maddesi 30 günlük kullanımı değerlendirmeyle sınırlar. Deneme kapsamında uygulama oluşturmak, yazılım projesine başlamak ve paket dosyalarını yeniden dağıtmak yasaktır. Ekran geliştirmeden önce geçerli geliştirme hakkı doğrulanmalıdır. Teslimde DLL, NuGet paketi, lisans dosyası ve erişim bilgilerini paylaşmayın. [WinForms lisans sözleşmesi](https://www.devexpress.com/Support/EULAs/pdf/devexpress-eula-winforms.pdf#page=2)
 
 ## Derleme ve sınama
 

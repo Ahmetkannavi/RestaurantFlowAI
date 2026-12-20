@@ -25,3 +25,20 @@
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+
+# Yerel DevExpress bileşenleri ve lisans bilgileri
+DevExpress*.dll
+DevExpress*.exe
+DevExpress_License*.txt
+*.licx
+*.licenses
+*.lic
+
+# Yerel erişim bilgileri
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
