@@ -11,4 +11,9 @@
     <ProjectReference Include="..\RestaurantFlowAI.Data\RestaurantFlowAI.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML" Version="5.0.1" />
+    <InternalsVisibleTo Include="RestaurantFlowAI.Tests" />
+  </ItemGroup>
+
 </Project>

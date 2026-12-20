@@ -14,6 +14,7 @@ public sealed class RestaurantServices
     public IKitchenService Kitchen { get; }
     public IPaymentService Payments { get; }
     public IDashboardService Dashboard { get; }
+    public ISalesForecastService Forecasts { get; }
 
     public RestaurantServices(Func<RestaurantDbContext>? createContext = null, TimeProvider? clock = null)
     {
@@ -27,6 +28,7 @@ public sealed class RestaurantServices
         Kitchen = workflow;
         Payments = workflow;
         Dashboard = new DashboardService(store, clock);
+        Forecasts = new SalesForecastService(store, clock);
     }
 }
 
