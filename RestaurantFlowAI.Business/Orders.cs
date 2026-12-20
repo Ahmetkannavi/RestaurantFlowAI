@@ -12,7 +12,7 @@ public sealed record OrderLineDto(int Id, int ProductId, string ProductName, int
 public sealed record OrderDto(int Id, int TableId, int TableNumber, DateTime CreatedAtUtc,
     DateTime? ClosedAtUtc, OrderStatus Status, PaymentMethod? PaymentMethod, IReadOnlyList<OrderLineDto> Items)
 {
-    public decimal Total => Items.Sum(line => line.Subtotal);
+    public decimal Total => Money.Sum(Items.Select(line => line.Subtotal));
     public DateTime CreatedAtLocal => RestaurantTime.Local(CreatedAtUtc);
     public DateTime? ClosedAtLocal => ClosedAtUtc is DateTime utc ? RestaurantTime.Local(utc) : null;
     public string PaymentLabel => PaymentMethod switch

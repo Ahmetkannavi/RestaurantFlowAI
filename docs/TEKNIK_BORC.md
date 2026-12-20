@@ -1,0 +1,22 @@
+# Teknik borç ve denetim
+
+Tek işletme, tek Windows bilgisayarı ve eşzamanlı birkaç yerel işlem varsayıldı. İşletme kayıtları ile tanıtım tahmini ayrı tutuldu. Denetim sonunda açık kritik veya yüksek öncelikli bulgu kalmadı.
+
+| Öncelik | Somut bulgu ve sonuç | Düzeltme |
+| --- | --- | --- |
+| Yüksek | Kalemler istenmeden okunan siparişin toplamı sıfır görünebiliyordu. | EF Core otomatik yükleme ve bağımsız SQLite testi. |
+| Yüksek | Silme engellense bile kapalı hesap güncellenebiliyor veya kalem eklenebiliyordu. | İkinci geçişte yazma tetikleyicileri, modelde kapalı durum koruması. |
+| Yüksek | Menü adı değişikliği mutfaktaki siparişi başka adla gösterebiliyordu. | Üçüncü geçiş, sipariş anındaki ürün adı ve masa numarası, eski şema yükseltme testi. |
+| Orta | Kilit bekleyen açılışın zamanı önceki kapanışın önüne geçebiliyordu. | Saat, yazma işlemi içinde masa uygunluğu doğrulandıktan sonra okunur. |
+| Orta | Birden fazla uç fiyat ve adet, ondalık toplamın kuruş duyarlılığını aşabiliyordu. | Sipariş tutarı sınırı ve kuruş bazlı toplama. Sınırın bir kuruş üzeri de sınandı. |
+| Düşük | Boş kalem başvuruları ve değerlendirme satırı sayısının anlamı belirsizdi. | Türkçe doğrulama, ayrı değerlendirme ve son eğitim sayıları. |
+
+## Kalan sınırlamalar
+
+- Geçiş öncesinde değişmiş ad veya masa numarasının özgün değeri eski şemada yoktur. Yükseltme anındaki değer korunur.
+- Menü araması Türkçe karşılaştırma için adayları belleğe alır. Geçmiş listesi sayfasızdır. Büyük işletme verisiyle gecikme ölçülürse sayfalama ve veritabanı tarafında Türkçe arama değerlendirilmelidir.
+- Panel tutarlı okuma için kısa bir işlem açar. Yoğun eşzamanlı kullanım için yük testi yapılmadı. Her mutasyon tek işlemde korunur. Birden çok ekranda eski veriye dayanarak yapılan iki geçerli adet değişikliğinde son kayıt geçerlidir.
+- SQLite şema yenilemelerinde özel tetikleyicileri ayrıca doğrulayın. İş akışının tüm adımları servis ve model üzerinden uygulanır. Elle SQL yazan bir istemci tüm geçiş kurallarını devralmaz.
+- Model her çağrıda yeniden eğitilir. Gerçek veride hata karşılaştırması ve görsel ekran testleri sonraki aşamalardadır.
+
+`ponytail-debt` taramasında işaretli erteleme sayısı 0, yükseltme koşulu eksik işaret sayısı 0.

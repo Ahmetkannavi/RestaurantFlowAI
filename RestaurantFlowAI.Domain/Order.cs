@@ -4,6 +4,7 @@ public sealed class Order
 {
     public int Id { get; private set; }
     public int RestaurantTableId { get; init; }
+    public int? TableNumberAtOpening { get; init; }
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime? ClosedAt { get; private set; }
     public OrderStatus Status { get; private set; } = OrderStatus.Pending;
@@ -13,14 +14,16 @@ public sealed class Order
     public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
 
     // Veri katmanı siparişle birlikte tüm kalemleri yükler.
-    public decimal Total => _items.Sum(item => item.UnitPrice * item.Quantity);
+    public decimal Total => Money.Sum(_items.Select(item => item.UnitPrice * item.Quantity));
 
     public void AddItem(Product product, int quantity)
     {
         RequirePending();
         if (quantity <= 0)
             throw new OrderRuleException("Ürün adedi sıfırdan büyük olmalıdır.");
-        _items.Add(new OrderItem(product, quantity));
+        var item = new OrderItem(product, quantity);
+        ValidateAmount(Total + item.UnitPrice * quantity);
+        _items.Add(item);
     }
 
     public OrderItem EditableItem(int itemId)
@@ -35,6 +38,7 @@ public sealed class Order
         var item = EditableItem(itemId);
         if (quantity <= 0)
             throw new OrderRuleException("Ürün adedi sıfırdan büyük olmalıdır.");
+        ValidateAmount(Total + item.UnitPrice * (quantity - item.Quantity));
         item.Quantity = quantity;
     }
 
@@ -83,6 +87,13 @@ public sealed class Order
     {
         if (_items.Count == 0 || _items.Any(item => item.UnitPrice <= 0))
             throw new OrderRuleException("Sipariş, geçerli fiyatlı ürün içermelidir.");
+        ValidateAmount(Total);
+    }
+
+    private static void ValidateAmount(decimal total)
+    {
+        if (total > Money.MaxAmount)
+            throw new OrderRuleException("Sipariş toplamı izin verilen kuruş sınırını aşıyor.");
     }
 
     private void RequirePending()

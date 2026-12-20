@@ -15,7 +15,8 @@ public sealed class ForecastTests(ITestOutputHelper output)
         Assert.Contains("Sentetik", result.SourceLabel);
         Assert.Equal(new DateOnly(2026, 4, 27), result.TargetDay);
         Assert.Equal(112, result.HistoryDays);
-        Assert.Equal(91, result.TrainingRows);
+        Assert.Equal(91, result.EvaluationTrainingRows);
+        Assert.Equal(105, result.FinalTrainingRows);
         Assert.Equal(14, result.EvaluationDays);
         Assert.InRange(result.ExpectedRevenue, 1000m, 12000m);
         Assert.InRange(result.Model.Mae, 0.01, 4000);

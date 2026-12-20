@@ -24,6 +24,7 @@ public sealed class OrderItem
         }
 
         ProductId = product.Id;
+        ProductNameAtOrder = product.Name;
         Quantity = quantity;
         UnitPrice = product.Price;
     }
@@ -31,6 +32,7 @@ public sealed class OrderItem
     public int Id { get; private set; }
     public int OrderId { get; private set; }
     public int ProductId { get; private set; }
+    public string? ProductNameAtOrder { get; private set; }
     public int Quantity { get; internal set; }
     public decimal UnitPrice { get; private set; }
     public Order Order { get; private set; } = null!;

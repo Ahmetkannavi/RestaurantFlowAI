@@ -9,12 +9,21 @@ internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
 {
     public int Open(int tableId, params NewItem[] items)
     {
-        var order = new Order { RestaurantTableId = tableId, CreatedAt = clock.GetUtcNow().UtcDateTime };
+        if (items is null || items.Any(item => item is null))
+            throw new BusinessException("Geçerli sipariş kalemleri girin.");
+        Order order = null!;
         store.Write(db =>
         {
-            if (!TableService.Find(db, tableId).IsActive)
+            var table = TableService.Find(db, tableId);
+            if (!table.IsActive)
                 throw new BusinessException("Pasif masada sipariş açılamaz.");
             TableService.RequireVacant(db, tableId);
+            order = new Order
+            {
+                RestaurantTableId = tableId,
+                TableNumberAtOpening = table.TableNumber,
+                CreatedAt = clock.GetUtcNow().UtcDateTime
+            };
             foreach (var item in items)
                 order.AddItem(RequireOrderable(db, item.ProductId), item.Quantity);
             db.Orders.Add(order);
@@ -81,9 +90,11 @@ internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
         orders.Include(order => order.RestaurantTable).Include(order => order.Items).ThenInclude(item => item.Product);
 
     internal static OrderDto Describe(Order order) => new(order.Id, order.RestaurantTableId,
-        order.RestaurantTable.TableNumber, order.CreatedAt, order.ClosedAt, order.Status, order.PaymentMethod,
+        order.TableNumberAtOpening ?? order.RestaurantTable.TableNumber, order.CreatedAt, order.ClosedAt,
+        order.Status, order.PaymentMethod,
         order.Items.OrderBy(item => item.Id)
-            .Select(item => new OrderLineDto(item.Id, item.ProductId, item.Product.Name, item.Quantity, item.UnitPrice))
+            .Select(item => new OrderLineDto(item.Id, item.ProductId, item.ProductNameAtOrder ?? item.Product.Name,
+                item.Quantity, item.UnitPrice))
             .ToArray());
 
     private static Order Find(RestaurantDbContext db, int orderId) =>

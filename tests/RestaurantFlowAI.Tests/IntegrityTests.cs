@@ -8,6 +8,61 @@ namespace RestaurantFlowAI.Tests;
 public sealed class IntegrityTests
 {
     [Fact]
+    public void RenamingMenuAndTableCannotRelabelTickets()
+    {
+        using var database = new TestDatabase();
+        var app = database.Services;
+        var id = app.Orders.Open(1, new NewItem(2, 1));
+        app.Kitchen.Start(id);
+        app.Products.Update(2, 1, "Limonata", 50);
+        var ticket = Assert.Single(app.Kitchen.List(OrderStatus.Preparing));
+        Assert.Equal("Çay", Assert.Single(ticket.Items).ProductName);
+        app.Kitchen.MarkReady(id);
+        app.Payments.Pay(id, PaymentMethod.Card);
+        app.Tables.Update(1, 5, 2);
+        var bill = app.Payments.Bill(id);
+        Assert.Equal(1, bill.TableNumber);
+        Assert.Equal("Çay", Assert.Single(bill.Items).ProductName);
+        Assert.Equal(25m, bill.Total);
+        var next = app.Orders.Open(1, new NewItem(2, 1));
+        Assert.Equal(5, app.Orders.Get(next).TableNumber);
+        Assert.Equal("Limonata", Assert.Single(app.Orders.Get(next).Items).ProductName);
+    }
+
+    [Fact]
+    public void MaximumOrderAndDailyTotalsKeepTheirCents()
+    {
+        using var database = new TestDatabase();
+        var app = new RestaurantServices(database.Open,
+            new TestClock(new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero)));
+        app.Products.SetPrice(1, Money.MaxAmount);
+        app.Products.SetPrice(2, 0.01m);
+        Assert.Throws<BusinessException>(() => app.Orders.Open(1, new NewItem(1, int.MaxValue)));
+        for (var i = 0; i < 2; i++)
+        {
+            var id = app.Orders.Open(1, new NewItem(1, 1));
+            var line = Assert.Single(app.Orders.Get(id).Items);
+            Assert.Throws<BusinessException>(() => app.Orders.Add(id, 2, 1));
+            Assert.Throws<BusinessException>(() => app.Orders.ChangeQuantity(id, line.Id, 2));
+            Assert.Equal(Money.MaxAmount, app.Payments.Bill(id).Total);
+            app.Kitchen.Start(id);
+            app.Kitchen.MarkReady(id);
+            app.Payments.Pay(id, PaymentMethod.Card);
+        }
+        Assert.Equal(2m * Money.MaxAmount, app.Dashboard.Get().Revenue);
+    }
+
+    [Fact]
+    public void NullItemInputsDoNotOpenAnOrder()
+    {
+        using var database = new TestDatabase();
+        var orders = database.Services.Orders;
+        Assert.Throws<BusinessException>(() => orders.Open(1, null!));
+        Assert.Throws<BusinessException>(() => orders.Open(1, new NewItem(1, 1), null!));
+        Assert.Empty(orders.Active());
+    }
+
+    [Fact]
     public async Task ConcurrentOpensAllowExactlyOneOrder()
     {
         using var database = new TestDatabase();
@@ -79,18 +134,21 @@ public sealed class IntegrityTests
         using var db = database.Open();
         var migrator = db.GetService<IMigrator>();
         migrator.Migrate("20261220004555_InitialCreate");
-        var order = new Order { RestaurantTableId = 1 };
-        order.AddItem(db.Products.Single(row => row.Id == 1), 2);
-        order.StartPreparation();
-        order.MarkReady();
-        order.Pay(PaymentMethod.Cash, order.CreatedAt);
-        db.Orders.Add(order);
-        db.SaveChanges();
+        db.Database.ExecuteSqlRaw("""
+            INSERT INTO Orders (Id, RestaurantTableId, CreatedAt, ClosedAt, Status, PaymentMethod)
+            VALUES (1, 1, 639020000000000000, 639020000000000001, 3, 0);
+            INSERT INTO OrderItems (OrderId, ProductId, Quantity, UnitPriceCents) VALUES (1, 1, 2, 7500);
+            """);
         db.Database.Migrate();
         db.Database.Migrate();
         Assert.False(db.Database.HasPendingModelChanges());
         Assert.Empty(db.Database.GetPendingMigrations());
-        Assert.Equal(150m, database.Services.Orders.Get(order.Id).Total);
+        database.Services.Products.Update(1, 1, "Filtre Kahve", 100);
+        database.Services.Tables.Update(1, 9, 6);
+        var bill = database.Services.Orders.Get(1);
+        Assert.Equal(150m, bill.Total);
+        Assert.Equal(1, bill.TableNumber);
+        Assert.Equal("Türk Kahvesi", Assert.Single(bill.Items).ProductName);
         Assert.Equal(3, db.Products.Count());
         Assert.Throws<SqliteException>(() => db.Database.ExecuteSqlRaw("DELETE FROM OrderItems"));
         Assert.Throws<SqliteException>(() => db.Database.ExecuteSqlRaw("UPDATE OrderItems SET Quantity = 10"));

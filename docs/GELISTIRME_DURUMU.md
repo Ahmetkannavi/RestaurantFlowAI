@@ -11,6 +11,7 @@ Dal `feature/backend-ai-integration`. Temel sürüm `9b2e1b3`. Her satır kendi 
 | C (eeda93f) | Durum ve kapatma kuralları Order içinde kapsüllendi. Arayüzler ve değiştirilebilir saat OOP belgesinde açıklandı. 13 test ve bağımsız SQLite denetimi geçti. | Eşzamanlılık ve hata testleri |
 | D (483833e) | 19 xUnit testi geçti. İki eşzamanlı açılış ve ödeme, ikinci satır hatasında geri alma ve eski şemadan yükseltme doğrulandı. | ML.NET tahmin ve testleri |
 | E (f4531c4) | ML.NET SDCA gerçek ödeme geçmişi ve ayrı sentetik seriyle sınandı. 22 test geçti. Sentetik MAE 246,00 TL, RMSE 309,12 TL. | UI sözleşmelerini ve kurulumu belgele |
-| F | Başlatma, Türkçe etiketler ve ekran eşlemesi hazır. Debug derlemesi ve 22 test geçti. Mevcut WinForms başlangıcı korundu. | Bağımsız bulguları ve kalite denetimini tamamla |
+| F (5abf4a0) | Başlatma, Türkçe etiketler ve ekran eşlemesi hazır. Debug derlemesi ve 22 test geçti. Mevcut WinForms başlangıcı korundu. | Bağımsız bulguları ve kalite denetimini tamamla |
+| G | Bağımsız inceleme ve denetim düzeltildi. Ürün ve masa etiketi geçişi eklendi. Debug ve Release ayrı ayrı 25/25 geçti. SQLite denetimi ve geçiş uyumu başarılı. | Belgeleri ve teslim doğrulamasını tamamla |
 
-F tamamlandı. G ve H bekliyor. DevExpress kurulumu ertelendi. Kullanıcı arayüzü sonraki görevdir.
+G tamamlandı. Bilinen engel yok. Kullanıcı veritabanına dokunulmadı. H ve son Git doğrulaması bekliyor.

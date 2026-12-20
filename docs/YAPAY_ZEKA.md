@@ -15,7 +15,7 @@ En az **56 ardışık takvim günü** ve ilk yedi günle son 14 gün çıkarıld
 
 `ForecastDemo()`, `DemoSales.Generate()` ile 5 Ocak 2026'dan başlayan **112 sentetik gün** üretir. Başlangıç 4.500 TL, günlük artış 12 TL, hafta sonu eki 1.800 TL, sabit tohumlu günlük sapma −350 ile +350 TL arasındadır. Bu üretim yalnızca bellekte yapılır. Sonuçta `Source = SyntheticDemo` ve “Sentetik gösterim verisi” etiketi bulunur.
 
-91 eğitim satırı ve 14 sınama günüyle yapılan yerel ölçümde 27 Nisan 2026 tahmini **5.748,86 TL** çıktı.
+Değerlendirme modelinde 91 eğitim satırı ve 14 sınama günü kullanıldı. Tüm geçmişten elde edilen 105 satırla eğitilen son modelin 27 Nisan 2026 tahmini **5.748,86 TL** çıktı.
 
 | Yöntem | MAE (TL) | RMSE (TL) |
 | --- | ---: | ---: |

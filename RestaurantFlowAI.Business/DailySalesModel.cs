@@ -50,7 +50,7 @@ internal static class DailySalesModel
         using var finalModel = Train(days, days.Count, out var finalScale);
         var next = Predict(finalModel, Features(days, days.Count, finalScale), finalScale);
         return new SalesForecast(days[^1].Day.AddDays(1), decimal.Round((decimal)next, 2), source,
-            days.Count, split - Window, Holdout, Metrics(errors), Metrics(baseline));
+            days.Count, split - Window, days.Count - Window, Holdout, Metrics(errors), Metrics(baseline));
     }
 
     private static PredictionEngine<Row, Output> Train(IReadOnlyList<DailySales> days, int count, out float scale)

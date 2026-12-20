@@ -49,11 +49,13 @@ internal sealed class DashboardService(RestaurantStore store, TimeProvider clock
 
         var byDay = paid.ToLookup(order => RestaurantTime.Day(order.ClosedAt!.Value));
         var daily = Enumerable.Range(0, 7).Select(index => first.AddDays(index))
-            .Select(day => new DailySales(day, byDay[day].Sum(order => order.Total))).ToList();
+            .Select(day => new DailySales(day, Money.Sum(byDay[day].Select(order => order.Total)))).ToList();
         var todayPaid = byDay[today].ToList();
-        var best = todayPaid.SelectMany(order => order.Items).GroupBy(item => item.ProductId)
-            .Select(group => new BestSeller(group.Key, group.First().Product.Name, group.Sum(item => (long)item.Quantity)))
+        var best = todayPaid.SelectMany(order => order.Items)
+            .GroupBy(item => new { item.ProductId, Name = item.ProductNameAtOrder ?? item.Product.Name })
+            .Select(group => new BestSeller(group.Key.ProductId, group.Key.Name, group.Sum(item => (long)item.Quantity)))
             .OrderByDescending(product => product.Quantity).ThenBy(product => product.ProductId)
+            .ThenBy(product => product.Name, StringComparer.Ordinal)
             .Take(5).ToList();
 
         var revenue = daily[^1].Revenue;

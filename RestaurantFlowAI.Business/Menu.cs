@@ -157,7 +157,7 @@ internal sealed class ProductService(RestaurantStore store) : IProductService
 
     private static decimal ValidatePrice(decimal price)
     {
-        if (price <= 0 || price > long.MaxValue / 100m || decimal.Round(price, 2) != price)
+        if (price <= 0 || price > Money.MaxAmount || decimal.Round(price, 2) != price)
             throw new BusinessException("Fiyat pozitif, kuruş hassasiyetinde ve geçerli aralıkta olmalıdır.");
         return price;
     }

@@ -123,7 +123,7 @@ public sealed class RestaurantDbContext(DbContextOptions<RestaurantDbContext> op
     private static long ToCents(decimal value)
     {
         // SQLite'ta tutarlar tam sayı olarak tutulur. Kuruş altındaki değerler reddedilir.
-        if (value < 0m || value > long.MaxValue / 100m || decimal.Round(value, 2) != value)
+        if (value < 0m || value > Money.MaxAmount || decimal.Round(value, 2) != value)
         {
             throw new ArgumentOutOfRangeException(nameof(value), "Tutar geçerli aralıkta olmalı ve en fazla iki ondalık basamak içermelidir.");
         }
