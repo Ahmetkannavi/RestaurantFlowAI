@@ -22,7 +22,8 @@ try
     using (var db = new RestaurantDbContext(options))
     {
         db.Database.Migrate();
-        Check(db.Database.GetAppliedMigrations().Single().EndsWith("_InitialCreate"), "İlk geçiş uygulanmadı.");
+        Check(db.Database.GetAppliedMigrations().First().EndsWith("_InitialCreate")
+            && !db.Database.GetPendingMigrations().Any(), "Geçişler tamamlanmadı.");
         Check(db.Categories.Count() == 2 && db.Products.Count() == 3 && db.RestaurantTables.Count() == 3,
             "Tanıtım kayıtları eksik.");
         Check(db.Products.Include(product => product.Category).Single(product => product.Id == 1)
@@ -77,8 +78,10 @@ try
     using (var db = new RestaurantDbContext(options))
     {
         db.Database.Migrate();
-        Check(db.Database.GetAppliedMigrations().Count() == 1 && db.Categories.Count() == 2
+        Check(db.Database.GetAppliedMigrations().Any(name => name.EndsWith("_ProtectOrderHistory")) && db.Categories.Count() == 2
             && db.Products.Count() == 3 && db.RestaurantTables.Count() == 3, "Tanıtım kayıtları çoğaldı.");
+        Check(db.Orders.AsNoTracking().Single(order => order.Id == orderId).Total == 0.30m,
+            "Kalemler açıkça istenmediğinde sipariş toplamı kayboldu.");
         var paid = db.Orders.Include(order => order.RestaurantTable)
             .Include(order => order.Items).ThenInclude(item => item.Product).Single(order => order.Id == orderId);
         var item = paid.Items.Single();
@@ -93,7 +96,15 @@ try
         Reject(db, $"DELETE FROM Products WHERE Id = {item.ProductId}", "Siparişteki ürün silindi.");
         Reject(db, $"DELETE FROM RestaurantTables WHERE Id = {paid.RestaurantTableId}", "Sipariş geçmişi olan masa silindi.");
         Reject(db, $"DELETE FROM Categories WHERE Id = {item.Product.CategoryId}", "Ürünü olan kategori silindi.");
-        Reject(db, $"UPDATE OrderItems SET Quantity = 0 WHERE Id = {item.Id}", "Sıfır adet kabul edildi.");
+        Reject(db, $"UPDATE OrderItems SET Quantity = 4 WHERE Id = {item.Id}", "Ödenen siparişin tutarı değişti.");
+        Reject(db, $"UPDATE Orders SET PaymentMethod = 0 WHERE Id = {orderId}", "Ödenen siparişin yöntemi değişti.");
+        Reject(db, $"INSERT INTO OrderItems (OrderId,ProductId,Quantity,UnitPriceCents) VALUES ({orderId},1,1,10)",
+            "Kapanmış siparişe kalem eklendi.");
+        var pending = new Order { RestaurantTableId = 1 };
+        db.Orders.Add(pending);
+        db.SaveChanges();
+        Reject(db, $"INSERT INTO OrderItems (OrderId,ProductId,Quantity,UnitPriceCents) VALUES ({pending.Id},1,0,10)",
+            "Sıfır adet kabul edildi.");
         Reject(db, $"UPDATE Products SET PriceCents = 1.5 WHERE Id = {item.ProductId}", "Kesirli kuruş kaydedildi.");
         Reject(db, $"UPDATE Products SET PriceCents = -1 WHERE Id = {item.ProductId}", "Negatif fiyat kaydedildi.");
         Reject(db, $"UPDATE Products SET CategoryId = -1 WHERE Id = {item.ProductId}", "Geçersiz kategori kabul edildi.");

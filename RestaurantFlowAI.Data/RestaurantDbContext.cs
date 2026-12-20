@@ -92,6 +92,7 @@ public sealed class RestaurantDbContext(DbContextOptions<RestaurantDbContext> op
             entity.Property(order => order.CreatedAt).HasConversion(UtcConverter);
             entity.Property(order => order.ClosedAt).HasConversion(UtcConverter);
             entity.Ignore(order => order.Total);
+            entity.Navigation(order => order.Items).AutoInclude();
             entity.HasIndex(order => order.RestaurantTableId)
                 .HasDatabaseName("UX_Orders_ActiveTable")
                 .IsUnique()

@@ -39,7 +39,7 @@ dotnet ef database update --project RestaurantFlowAI.Data --startup-project Rest
 Veritabanı `%LOCALAPPDATA%\RestaurantFlowAI\restaurantflowai.db` konumunda oluşturulur. İlk geçiş iki kategori, üç ürün ve üç masa örneği ekler. Komut tekrar çalıştırıldığında örnek kayıtlar çoğalmaz ve silinmiş örnekler geri yüklenmez.
 
 - Fiyatlar C# tarafında `decimal`, SQLite'ta tam sayı kuruş olarak saklanır. Kuruş altı kesir içeren tutarlar reddedilir. Sipariş kalemi eklendiği andaki fiyatı saklar.
-- Sipariş tarihleri UTC olarak saklanır. Masa doluluğu `ActiveOrders` üzerinden sorgulanır. Bir masada `Pending`, `Preparing` veya `Ready` durumunda aynı anda tek bir sipariş olabilir. `Order.Total` okunmadan önce siparişin tüm `Items` kayıtları yüklenmelidir.
+- Sipariş tarihleri UTC olarak saklanır. Masa doluluğu `ActiveOrders` üzerinden sorgulanır. Bir masada `Pending`, `Preparing` veya `Ready` durumunda aynı anda tek bir sipariş olabilir. EF Core, `Order.Total` için kalemleri siparişle birlikte yükler.
 - SQLite'ta bir geçiş `Orders` veya `OrderItems` tablosunu yeniden oluşturursa ilgili geçmiş koruma tetikleyicisini de yeniden kurun.
 
 Geçici veritabanında şema, veri bütünlüğü ve kalıcılık denetimlerini çalıştırmak için `dotnet run --file tests/DatabaseSmoke.cs` komutunu kullanın.

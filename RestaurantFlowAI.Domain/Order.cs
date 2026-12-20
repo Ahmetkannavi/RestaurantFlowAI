@@ -11,6 +11,6 @@ public sealed class Order
     public RestaurantTable RestaurantTable { get; private set; } = null!;
     public ICollection<OrderItem> Items { get; } = new List<OrderItem>();
 
-    // Kayıtlı bir siparişin toplamını hesaplamadan önce tüm kalemlerini yükleyin.
+    // Veri katmanı siparişle birlikte tüm kalemleri yükler.
     public decimal Total => Items.Sum(item => item.UnitPrice * item.Quantity);
 }
