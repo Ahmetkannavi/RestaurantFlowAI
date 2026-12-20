@@ -17,9 +17,8 @@ public sealed class TestDatabase : IDisposable
     {
         var connection = new SqliteConnectionStringBuilder { DataSource = path, ForeignKeys = true, Pooling = false };
         options = new DbContextOptionsBuilder<RestaurantDbContext>().UseSqlite(connection.ToString()).Options;
-        using var db = Open();
-        db.Database.Migrate();
         Services = new RestaurantServices(Open);
+        Services.InitializeDatabase();
     }
 
     public RestaurantDbContext Open() => new(options);

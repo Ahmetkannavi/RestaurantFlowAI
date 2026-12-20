@@ -44,9 +44,13 @@ public sealed class WorkflowTests
         Assert.Null(app.Orders.ActiveForTable(1));
         Assert.Contains(app.Tables.Available(), table => table.Id == 1);
         var reopened = new RestaurantServices(database.Open);
+        reopened.InitializeDatabase();
         var paid = Assert.Single(reopened.Orders.History());
         Assert.Equal(OrderStatus.Paid, paid.Status);
         Assert.Equal(method, paid.PaymentMethod);
+        Assert.Equal(method == PaymentMethod.Card ? "Kart" : "Nakit", paid.PaymentLabel);
+        Assert.Equal("Ödendi", paid.StatusLabel);
+        Assert.Equal("Müsait", reopened.Tables.List()[0].StatusLabel);
         Assert.Equal(0.88m, paid.Total);
         Assert.Equal(DateTimeKind.Utc, paid.ClosedAtUtc!.Value.Kind);
     }

@@ -13,6 +13,15 @@ public sealed record OrderDto(int Id, int TableId, int TableNumber, DateTime Cre
     DateTime? ClosedAtUtc, OrderStatus Status, PaymentMethod? PaymentMethod, IReadOnlyList<OrderLineDto> Items)
 {
     public decimal Total => Items.Sum(line => line.Subtotal);
+    public DateTime CreatedAtLocal => RestaurantTime.Local(CreatedAtUtc);
+    public DateTime? ClosedAtLocal => ClosedAtUtc is DateTime utc ? RestaurantTime.Local(utc) : null;
+    public string PaymentLabel => PaymentMethod switch
+    {
+        Domain.PaymentMethod.Cash => "Nakit",
+        Domain.PaymentMethod.Card => "Kart",
+        _ => "Ödeme yok"
+    };
+
     public string StatusLabel => Status switch
     {
         OrderStatus.Pending => "Bekliyor",

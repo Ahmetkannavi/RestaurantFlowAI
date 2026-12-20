@@ -31,6 +31,9 @@ public sealed class DashboardTests
         var overnight = Ready(2, 3);
         clock.Now = clock.Now.AddTicks(1);
         app.Payments.Pay(overnight, PaymentMethod.Card);
+        var bill = app.Payments.Bill(overnight);
+        Assert.Equal(new DateTime(2026, 12, 20), bill.ClosedAtLocal);
+        Assert.Equal(new DateTime(2026, 12, 20).AddTicks(-1), bill.CreatedAtLocal);
         app.Products.SetPrice(1, 10.01m);
         app.Payments.Pay(Ready(1, 1), PaymentMethod.Cash);
         app.Orders.Cancel(app.Orders.Open(1, new NewItem(3, 15)));

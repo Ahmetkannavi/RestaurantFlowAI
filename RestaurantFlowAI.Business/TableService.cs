@@ -7,6 +7,7 @@ public sealed record TableDto(int Id, int TableNumber, int Capacity, bool IsActi
 {
     public bool IsOccupied => ActiveOrderId.HasValue;
     public bool IsAvailable => IsActive && !IsOccupied;
+    public string StatusLabel => !IsActive ? "Pasif" : IsOccupied ? "Dolu" : "Müsait";
 }
 
 public interface ITableService

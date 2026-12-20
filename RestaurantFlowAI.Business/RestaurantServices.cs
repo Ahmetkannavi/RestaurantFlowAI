@@ -7,6 +7,10 @@ namespace RestaurantFlowAI.Business;
 
 public sealed class RestaurantServices
 {
+    private readonly RestaurantStore store;
+
+    public void InitializeDatabase() => store.Initialize();
+
     public ICategoryService Categories { get; }
     public IProductService Products { get; }
     public ITableService Tables { get; }
@@ -18,7 +22,7 @@ public sealed class RestaurantServices
 
     public RestaurantServices(Func<RestaurantDbContext>? createContext = null, TimeProvider? clock = null)
     {
-        var store = new RestaurantStore(createContext ?? (() => new RestaurantDbContext()));
+        store = new RestaurantStore(createContext ?? (() => new RestaurantDbContext()));
         Categories = new CategoryService(store);
         Products = new ProductService(store);
         Tables = new TableService(store);
@@ -37,6 +41,12 @@ public sealed class BusinessException(string message, Exception? inner = null) :
 // Her çağrı kendi bağlamını kullanır. Yazma kilidi, kurallar okunmadan önce alınır.
 internal sealed class RestaurantStore(Func<RestaurantDbContext> createContext)
 {
+    public void Initialize() => Execute(db =>
+    {
+        db.Database.Migrate();
+        return true;
+    });
+
     public T Read<T>(Func<RestaurantDbContext, T> query) => Execute(db =>
     {
         db.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;

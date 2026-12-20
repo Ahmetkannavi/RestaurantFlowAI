@@ -10,6 +10,7 @@ Dal `feature/backend-ai-integration`. Temel sürüm `9b2e1b3`. Her satır kendi 
 | B3 (d575278) | Kontrol paneli, Türkiye gün sınırları, ödeme anı ve yedi günlük ciro doğrulandı. 13 test geçti. | C ile durum değişikliklerini modelde kapsülle |
 | C (eeda93f) | Durum ve kapatma kuralları Order içinde kapsüllendi. Arayüzler ve değiştirilebilir saat OOP belgesinde açıklandı. 13 test ve bağımsız SQLite denetimi geçti. | Eşzamanlılık ve hata testleri |
 | D (483833e) | 19 xUnit testi geçti. İki eşzamanlı açılış ve ödeme, ikinci satır hatasında geri alma ve eski şemadan yükseltme doğrulandı. | ML.NET tahmin ve testleri |
-| E | ML.NET SDCA gerçek ödeme geçmişi ve ayrı sentetik seriyle sınandı. 22 test geçti. Sentetik MAE 246,00 TL, RMSE 309,12 TL. | UI sözleşmelerini ve kurulumu belgele |
+| E (f4531c4) | ML.NET SDCA gerçek ödeme geçmişi ve ayrı sentetik seriyle sınandı. 22 test geçti. Sentetik MAE 246,00 TL, RMSE 309,12 TL. | UI sözleşmelerini ve kurulumu belgele |
+| F | Başlatma, Türkçe etiketler ve ekran eşlemesi hazır. Debug derlemesi ve 22 test geçti. Mevcut WinForms başlangıcı korundu. | Bağımsız bulguları ve kalite denetimini tamamla |
 
-E tamamlandı. Gerçek satış başarısı için işletme geçmişi gerekiyor. F–H ve bağımsız inceleme düzeltmeleri bekliyor.
+F tamamlandı. G ve H bekliyor. DevExpress kurulumu ertelendi. Kullanıcı arayüzü sonraki görevdir.
