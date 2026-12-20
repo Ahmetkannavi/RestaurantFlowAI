@@ -4,7 +4,7 @@ public sealed class Order
 {
     public int Id { get; private set; }
     public int RestaurantTableId { get; init; }
-    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime? ClosedAt { get; set; }
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public PaymentMethod? PaymentMethod { get; set; }

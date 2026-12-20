@@ -9,13 +9,20 @@ public sealed class RestaurantServices
     public ICategoryService Categories { get; }
     public IProductService Products { get; }
     public ITableService Tables { get; }
+    public IOrderService Orders { get; }
+    public IKitchenService Kitchen { get; }
+    public IPaymentService Payments { get; }
 
-    public RestaurantServices(Func<RestaurantDbContext>? createContext = null)
+    public RestaurantServices(Func<RestaurantDbContext>? createContext = null, TimeProvider? clock = null)
     {
         var store = new RestaurantStore(createContext ?? (() => new RestaurantDbContext()));
         Categories = new CategoryService(store);
         Products = new ProductService(store);
         Tables = new TableService(store);
+        var workflow = new OrderWorkflow(store, clock ?? TimeProvider.System);
+        Orders = workflow;
+        Kitchen = workflow;
+        Payments = workflow;
     }
 }
 

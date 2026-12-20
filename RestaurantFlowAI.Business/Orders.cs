@@ -1,0 +1,51 @@
+using RestaurantFlowAI.Domain;
+
+namespace RestaurantFlowAI.Business;
+
+public sealed record NewItem(int ProductId, int Quantity);
+
+public sealed record OrderLineDto(int Id, int ProductId, string ProductName, int Quantity, decimal UnitPrice)
+{
+    public decimal Subtotal => UnitPrice * Quantity;
+}
+
+public sealed record OrderDto(int Id, int TableId, int TableNumber, DateTime CreatedAtUtc,
+    DateTime? ClosedAtUtc, OrderStatus Status, PaymentMethod? PaymentMethod, IReadOnlyList<OrderLineDto> Items)
+{
+    public decimal Total => Items.Sum(line => line.Subtotal);
+    public string StatusLabel => Status switch
+    {
+        OrderStatus.Pending => "Bekliyor",
+        OrderStatus.Preparing => "Hazırlanıyor",
+        OrderStatus.Ready => "Hazır",
+        OrderStatus.Paid => "Ödendi",
+        OrderStatus.Cancelled => "İptal edildi",
+        _ => "Bilinmiyor"
+    };
+}
+
+public interface IOrderService
+{
+    int Open(int tableId, params NewItem[] items);
+    void Add(int orderId, int productId, int quantity);
+    void ChangeQuantity(int orderId, int itemId, int quantity);
+    void Remove(int orderId, int itemId);
+    void Cancel(int orderId);
+    OrderDto Get(int orderId);
+    OrderDto? ActiveForTable(int tableId);
+    IReadOnlyList<OrderDto> Active();
+    IReadOnlyList<OrderDto> History();
+}
+
+public interface IKitchenService
+{
+    IReadOnlyList<OrderDto> List(OrderStatus status);
+    void Start(int orderId);
+    void MarkReady(int orderId);
+}
+
+public interface IPaymentService
+{
+    OrderDto Bill(int orderId);
+    void Pay(int orderId, PaymentMethod method);
+}
