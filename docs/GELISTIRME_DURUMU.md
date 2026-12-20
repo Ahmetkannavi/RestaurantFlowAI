@@ -8,6 +8,7 @@ Dal `feature/backend-ai-integration`. Temel sürüm `9b2e1b3`. Her satır kendi 
 | B1 (ba665f3) | Menü ve masa işlemleri, Türkçe ad denetimi ve etkinlik kuralları tamamlandı. Yalıtılmış SQLite ile 6 test geçti. | Sipariş, mutfak ve ödeme |
 | B2 (f968186) | Bekleyen sipariş düzenleme, mutfak, iptal, nakit ve kart kaydı tamamlandı. 11 test geçti. Fiyat yeni satır eklendiğinde sabitlenir. | Kontrol paneli |
 | B3 (d575278) | Kontrol paneli, Türkiye gün sınırları, ödeme anı ve yedi günlük ciro doğrulandı. 13 test geçti. | C ile durum değişikliklerini modelde kapsülle |
-| C | Durum ve kapatma kuralları Order içinde kapsüllendi. Arayüzler ve değiştirilebilir saat OOP belgesinde açıklandı. 13 test ve bağımsız SQLite denetimi geçti. | Eşzamanlılık ve hata testleri |
+| C (eeda93f) | Durum ve kapatma kuralları Order içinde kapsüllendi. Arayüzler ve değiştirilebilir saat OOP belgesinde açıklandı. 13 test ve bağımsız SQLite denetimi geçti. | Eşzamanlılık ve hata testleri |
+| D | 19 xUnit testi geçti. İki eşzamanlı açılış ve ödeme, ikinci satır hatasında geri alma ve eski şemadan yükseltme doğrulandı. | ML.NET tahmin ve testleri |
 
-C tamamlandı. Bilinen engel yok. D–H bekliyor.
+D tamamlandı. E–H bekliyor. Bağımsız inceleme bulguları G aşamasında ele alınacak (geçmiş etiketleri, uç tutarlar, açılış zamanı ve boş girdiler).
