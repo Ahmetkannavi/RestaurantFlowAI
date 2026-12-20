@@ -4,7 +4,7 @@
 
 ## Mevcut durum
 
-`Domain`, `Data`, `Business` ve `UI` projelerini içeren .NET 10 çözümü ve boş Windows Forms ana penceresi hazır. Debug ve Release derlemeleri sıfır hata ve uyarıyla tamamlandı. Aşağıdaki modüllerin tamamı planlama aşamasında.
+`Domain`, `Data`, `Business` ve `UI` projelerini içeren .NET 10 çözümü ve boş Windows Forms ana penceresi hazır. Beş alan modeli, SQLite şeması, ilk EF Core geçişi ve tanıtım verileri mevcut. Aşağıdaki modüllerin iş akışları ve ekranları planlama aşamasında.
 
 ## Teknoloji yığını
 
