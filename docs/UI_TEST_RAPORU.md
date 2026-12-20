@@ -54,3 +54,20 @@ Görüntüler yerel `artifacts/007B/preview/` klasöründedir. `01-kontrol-panel
 - Bir yenileme tek `Get` çağrısı yapar. Kısa ömürlü bağlam arka planda kapanır. Sayfa geçişi ek okuma yapmaz. Aynı anda ikinci istek başlatılmaz. Boyama kaynakları ve ipuçları bırakılır.
 - Son 120 DPI sınamasında geçici veritabanıyla ilk okuma ve panelin bağlanması 224 ms sürdü. Bu süre süreç açılışını içermez. Gerçek Release penceresi açıkken tek ölçümde çalışma kümesi yaklaşık 108 MiB idi. Uzun süreli yük veya bellek testi yapılmadı.
 - DevExpress ile geliştirme hakkı açık bir engeldir. [Lisans sınırları](../README.md#devexpress-ve-lisans) geçerlidir. Görsel tasarımcıda DevExpress kullanımı, çoklu monitörde DPI geçişi, ekran okuyucu, yüksek yük ve ilerideki düzenleme formları ayrıca sınanmalıdır.
+
+## 007C doğrulaması
+
+| Denetim | Sonuç |
+| --- | --- |
+| Debug ve Release | 0 hata ve 0 uyarı. Eski önizleme açıkken kopyalama yeniden denendi. Pencere kapatıldı ve son tam doğrulama temiz geçti. |
+| xUnit | Debug 25/25 ve Release 25/25. Başarısız veya atlanan test yok. |
+| Bağımsız sınamalar | SQLite çalıştırma testi, EF Core model uyumu, 120 DPI ve 96 DPI arayüz sınamaları geçti. Yeni paket eklenmedi. NuGet taramasında yapılandırılmış kaynaklar açık bildirmedi. |
+| Gerçek masaüstü | 1920×1080 fiziksel ekran, %125 ölçek. Normal, büyütülmüş, 1366×768 ve Windows'un uyguladığı 1246×738 civarındaki asgari boyut. Alt+5, fare ile gün seçimi, sağ ok, dikey kaydırma ve F5 sınandı. |
+| 96 DPI | Otomatik uyumluluk denemesinde 1000×600 ve 1366×768 pencere sınandı. Sistem ölçeği %100'e alınmadı. |
+| Kullanıcı veritabanı | SHA-256 aynı. Üç geçiş, dört yabancı anahtar, dört benzersiz indeks, yedi eşleşen tetikleyici. Bütünlük `ok`, ihlal 0. İki kategori, üç ürün, üç masa ve sıfır sipariş korundu. |
+
+Yalıtılmış gösterim mevcut servislerle beş kategori, yirmi ürün, on iki masa, beş etkin sipariş ve yedi günlük nakit ve kart tahsilatı oluşturdu. Panel yedi boş, beş dolu masa ve test gününde 18 ödeme için ₺22.785,00 ciro gösterdi. Günlük seri sırasıyla 10.880, 19.140, 16.860, 19.740, 20.450, 37.100 ve 22.785 TL idi. Bekliyor, Hazırlanıyor, Hazır ve ayrı uç değer senaryosunda Ödendi satırları görüntülendi. Uç değer sınamasında günlük ₺960.022.785,00 ve ödeme satırında ₺960.000.000,00 okundu. Geçici veritabanı dosyaları kapanışta silindi.
+
+İlk görsel geçişte dar listelerde iç kaydırma ve odaksız tablolarda koyu satır vurgusu görüldü. Listeler içerik boyutuna göre yerleştirildi ve satır vurgusu tablo odağına bağlandı. Son görüntülerde iki listenin beşer satırına dış kaydırmayla erişildi. Uzun Türkçe kart etiketleri ve uç tutar alt boyutta incelendi. NuGet paket koşulu MSBuild ile değerlendirildi. DevExpress tasarım paketi yerelde mevcut, canlı tasarımcı doğrulaması bekliyor.
+
+Gerçek JPEG görüntüleri `artifacts/007C/preview/` içinde. Boş panel, dolu panel, 1366×768 pencere, asgari boyutta uç tutar, klavye odağı ve uç tutarlı listeler kaydedildi. Ekran okuyucu, monitörler arası DPI geçişi ve uzun süreli yük sınaması bu turda yapılmadı.

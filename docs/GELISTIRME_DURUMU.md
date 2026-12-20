@@ -33,4 +33,10 @@ Başlangıç kaydı `d5463b1`. Birleştirme ve gönderim için ayrı onay gereki
 | G · Sınama ve inceleme | Debug ve Release derlemeleri uyarısız geçti. Her ikisinde 25/25 test başarılı. SQLite denetimi, model uyumu ve yeni `tests/UiSmoke.cs` geçti. Kullanıcı veritabanının özeti değişmedi. |
 | H · Teslim | README, MVP, mimari, veritabanı ve entegrasyon belgeleri güncellendi. [Tasarım sistemi](TASARIM_SISTEMI.md) ve [UI sınama raporu](UI_TEST_RAPORU.md) eklendi. Beş görüntü yerel `artifacts/007B/preview/` klasöründe. |
 
-**Mevcut aşama H** — Kontrol Paneli görsel onayı bekliyor. Önizleme standart Windows Forms kullanıyor. DevExpress geliştirme hakkı doğrulanmadı. Görsel onay ve uygun lisans sonrasında ilk öneri Menü Yönetimi ekranıdır. Kalan altı ekranın işlevleri bu sürümde bağlı değildir.
+**007B teslimindeki durum** — Kontrol Paneli görsel onaya sunuldu. Önizleme standart Windows Forms kullanıyordu. Kalan altı ekranın işlevleri bu sürüme bağlanmadı.
+
+## 007C · Onaylanan önizlemenin iyileştirilmesi
+
+Sahip 007B görsel temelini onayladı. Seçili menü işareti, klavye odağı, kart ölçüleri, TL ekseni ve dar pencere listeleri iyileştirildi. `Charts.cs`, `Controls.cs` ve `Dashboard.cs` güncellendi. Dört UI belgesinde sonuçlar ve sonraki altı ekranın servis ve denetim eşlemesi kaydedildi. Debug ve Release 25/25, SQLite ve arayüz sınamaları başarılı. [Görsel sınamalar](UI_TEST_RAPORU.md#007c-doğrulaması)
+
+Sırada lisans hakkı doğrulandıktan sonra Menü Yönetimi var. Yerel `DevExpress.Win.Design 26.1.5` paketi ve Visual Studio masaüstü iş yükü mevcut. DevExpress denetiminin tasarımcıda çalışması ve son ekranların bağlantıları bekliyor.

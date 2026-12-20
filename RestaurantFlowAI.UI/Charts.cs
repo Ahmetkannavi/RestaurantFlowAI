@@ -9,7 +9,8 @@ internal sealed class SalesChart : Card
     private IReadOnlyList<DailySales> days = [];
     private int cursor = -1;
     private int pointerDay = -1;
-    private const int MarginX = 48;
+    private const int AxisLeft = 76;
+    private const int AxisRight = 26;
 
     public SalesChart() : base("Son 7 Günün Satışları")
     {
@@ -57,7 +58,7 @@ internal sealed class SalesChart : Card
     private void SelectDay(Point point)
     {
         if (days.Count == 0 || point.Y < this.Px(48)) return;
-        var x = (point.X - this.Px(MarginX)) / (double)Math.Max(1, Width - 2 * this.Px(MarginX));
+        var x = (point.X - this.Px(AxisLeft)) / (double)Math.Max(1, Width - this.Px(AxisLeft + AxisRight));
         int day = Math.Clamp((int)Math.Round(x * (days.Count - 1)), 0, days.Count - 1);
         // Sabit imleçten gelen yinelenen iletiler klavyeyle seçilen günü değiştirmesin.
         if (pointerDay == day) return;
@@ -93,26 +94,31 @@ internal sealed class SalesChart : Card
         base.DrawContent(g, w, h);
         if (days.Count == 0) return;
         var peak = days.Max(d => d.Revenue);
-        float step = (w - MarginX * 2) / (days.Count - 1);
-        bool showAmounts = peak > 0 && g.MeasureString(Money(peak), Small).Width <= step - 3;
-        float baseline = h - (showAmounts ? 66 : 46);
-        float plot = baseline - 74;
+        var ceiling = AxisCeiling(peak);
+        float step = (w - AxisLeft - AxisRight) / Math.Max(1, days.Count - 1);
+        float baseline = h - 34;
+        var info = cursor >= 0 ? DayLabel(days[cursor]) : "Günlük ciro (TL)";
+        bool needsRow = g.MeasureString(info, Small).Width > w - 230;
+        float plot = baseline - (needsRow ? 69 : 52);
         using var grid = new Pen(Border) { DashPattern = [4, 4] };
         using var line = new Pen(Accent, 2.5f) { LineJoin = LineJoin.Round };
         using var red = new SolidBrush(Accent);
-        for (int i = 0; i < 4; i++)
+        int ticks = peak == 0 ? 0 : 3;
+        for (int i = 0; i <= ticks; i++)
         {
-            var y = baseline - plot * i / 3;
-            g.DrawLine(grid, 24, y, w - 24, y);
+            var y = baseline - (ticks == 0 ? 0 : plot * i / ticks);
+            var amount = ticks == 0 ? 0 : ceiling / ticks * i;
+            g.DrawLine(grid, AxisLeft, y, w - AxisRight, y);
+            g.Write(AxisLabel(amount), Small, Muted, 6, y - 10, AxisLeft - 16, 20, StringAlignment.Far);
         }
-        var points = days.Select((d, i) => new PointF(MarginX + i * step,
-            baseline - (peak > 0 ? (float)(d.Revenue / peak) * plot : 0))).ToArray();
-        if (peak > 0)
+        var points = days.Select((d, i) => new PointF(AxisLeft + i * step,
+            baseline - (ceiling > 0 ? (float)(d.Revenue / ceiling) * plot : 0))).ToArray();
+        if (peak > 0 && points.Length > 1)
         {
             using var tint = new SolidBrush(Color.FromArgb(14, Accent));
-            g.FillPolygon(tint, [..points, new PointF(points[^1].X, baseline), new PointF(MarginX, baseline)]);
+            g.FillPolygon(tint, [..points, new PointF(points[^1].X, baseline), new PointF(AxisLeft, baseline)]);
         }
-        g.DrawLines(line, points);
+        if (points.Length > 1) g.DrawLines(line, points);
         for (int i = 0; i < points.Length; i++)
         {
             var x = points[i].X;
@@ -121,19 +127,42 @@ internal sealed class SalesChart : Card
             if (active) g.DrawLine(grid, x, y, x, baseline);
             g.FillEllipse(active ? red : Brushes.White, x - 4, y - 4, 8, 8);
             g.DrawEllipse(line, x - 4, y - 4, 8, 8);
-            g.Write(days[i].Day.ToString("dd MMM", Turkish), i == points.Length - 1 || active ? Caption : Small,
-                i == points.Length - 1 || active ? Accent : Muted, x - 30, h - 36, 60, 24, StringAlignment.Center);
-            if (showAmounts)
-                g.Write(Money(days[i].Revenue), Small, Ink, x - step / 2, h - 55, step, 20, StringAlignment.Center);
+            var date = days[i].Day.ToString(step >= 48 ? "dd MMM" : "dd.MM", Turkish);
+            var labelWidth = Math.Min(54, step);
+            g.Write(date, i == points.Length - 1 || active ? Caption : Small,
+                i == points.Length - 1 || active ? Accent : Muted, x - labelWidth / 2, h - 31,
+                labelWidth, 23, StringAlignment.Center);
         }
         if (peak == 0)
             g.Write("Son 7 günde ödeme alınmadı.", Body, Muted, 12, baseline - plot / 2 - 15, w - 24, 30, StringAlignment.Center);
-        var info = cursor >= 0 ? DayLabel(days[cursor]) : peak > 0 && !showAmounts ? $"En yüksek   {Money(peak)}" : "Günlük ciro";
-        bool needsRow = g.MeasureString(info, Small).Width > w - 231;
-        g.Write(info, Small, cursor >= 0 ? Accent : Muted, needsRow ? 20 : 211, needsRow ? 38 : 12,
-            w - (needsRow ? 40 : 231), 28, StringAlignment.Far);
+        g.Write(info, Small, cursor >= 0 ? Accent : Muted, needsRow ? 20 : 211, needsRow ? 37 : 12,
+            w - (needsRow ? 40 : 231), 25, StringAlignment.Far);
         if (Focused)
             g.Box(new RectangleF(4, 4, w - 8, h - 8), Color.Transparent, 10, Accent, 2);
+    }
+
+    private static decimal AxisCeiling(decimal peak)
+    {
+        if (peak <= 0) return 0;
+        decimal step = peak / 3m;
+        decimal unit = 0.01m;
+        while (step / unit >= 10m) unit *= 10m;
+        foreach (decimal factor in new[] { 1m, 1.5m, 2m, 2.5m, 4m, 5m, 7.5m, 10m })
+        {
+            var spacing = unit * factor;
+            if (spacing < step) continue;
+            return spacing <= decimal.MaxValue / 3m ? spacing * 3m : peak;
+        }
+        return peak;
+    }
+
+    private static string AxisLabel(decimal amount)
+    {
+        if (amount >= 1_000_000_000_000m) return (amount / 1_000_000_000_000m).ToString("0.##", Turkish) + " tr";
+        if (amount >= 1_000_000_000m) return (amount / 1_000_000_000m).ToString("0.##", Turkish) + " mlr";
+        if (amount >= 1_000_000m) return (amount / 1_000_000m).ToString("0.##", Turkish) + " mn";
+        if (amount >= 1_000m) return (amount / 1_000m).ToString("0.##", Turkish) + " bin";
+        return amount.ToString("0.##", Turkish);
     }
 }
 

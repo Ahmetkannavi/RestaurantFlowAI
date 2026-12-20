@@ -58,13 +58,16 @@ internal sealed class ActionButton : Button
         var outline = style is ActionStyle.Destructive or ActionStyle.Secondary ? Border : background;
         g.Clear(Parent?.BackColor ?? Canvas);
         g.Box(new RectangleF(1, 1, w - 2, h - 2), background, 9, outline);
+        if (nav && selected)
+            g.Box(new RectangleF(4, (h - 24) / 2, 3, 24), Accent, 1);
         var font = nav && !selected ? Body : Strong;
-        float left = nav ? 14 : Math.Max(8, (w - g.MeasureString(Text, font).Width - 26) / 2);
+        float left = nav ? 16 : Math.Max(8, (w - g.MeasureString(Text, font).Width - 26) / 2);
         g.IconAt(symbol, foreground, left, (h - 20) / 2, 20);
         var start = left + (nav ? 34 : 29);
         g.Write(Text, font, foreground, start, 0, w - start - 4, h);
         if (Focused && ShowFocusCues)
-            g.Box(new RectangleF(4, 4, w - 8, h - 8), Color.Transparent, 6, foreground, 2);
+            g.Box(new RectangleF(nav ? 9 : 4, 4, w - (nav ? 14 : 8), h - 8),
+                Color.Transparent, 6, nav && selected ? Ink : foreground, nav ? 1.5f : 2);
     }
 }
 
@@ -104,6 +107,8 @@ internal static class Feedback
 
 internal sealed class RecordGrid : DataGridView
 {
+    public const int RowSize = 30;
+
     public RecordGrid(string title, params (string Title, int Weight)[] columns)
     {
         AccessibleName = title;
@@ -129,7 +134,7 @@ internal sealed class RecordGrid : DataGridView
         };
         DefaultCellStyle = new DataGridViewCellStyle
         {
-            ForeColor = Ink, BackColor = Paper, SelectionBackColor = Ink, SelectionForeColor = Paper,
+            ForeColor = Ink, BackColor = Paper, SelectionBackColor = Paper, SelectionForeColor = Ink,
             Padding = new Padding(6, 0, 6, 0), WrapMode = DataGridViewTriState.False
         };
         foreach (var column in columns)
@@ -143,9 +148,23 @@ internal sealed class RecordGrid : DataGridView
     public void ShowRows(IEnumerable<object[]> rows)
     {
         Rows.Clear();
-        RowTemplate.Height = this.Px(35);
+        RowTemplate.Height = this.Px(RowSize);
         foreach (var row in rows) Rows.Add(row);
         ClearSelection();
         TabStop = RowCount > 0;
+    }
+
+    protected override void OnEnter(EventArgs e)
+    {
+        base.OnEnter(e);
+        DefaultCellStyle.SelectionBackColor = Ink;
+        DefaultCellStyle.SelectionForeColor = Paper;
+    }
+
+    protected override void OnLeave(EventArgs e)
+    {
+        base.OnLeave(e);
+        DefaultCellStyle.SelectionBackColor = Paper;
+        DefaultCellStyle.SelectionForeColor = Ink;
     }
 }

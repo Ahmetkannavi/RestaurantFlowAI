@@ -48,6 +48,7 @@ internal sealed class Dashboard : Panel
         }));
         sellers.Display(data.BestSellers.Select(s => new object[] { s.Name, Count(s.Quantity) }));
         Loaded = true;
+        PerformLayout();
     }
 
     protected override void OnLayout(LayoutEventArgs e)
@@ -56,13 +57,18 @@ internal sealed class Dashboard : Panel
         bool narrow = Width < this.Px(960);
         int gap = this.Px(narrow ? 12 : Gap);
         int columns = narrow ? 3 : 6;
-        int card = this.Px(narrow ? 94 : Height < this.Px(660) ? 110 : 132);
+        int card = this.Px(narrow ? 84 : 100);
         int top = (card + gap) * (6 / columns);
-        int minHeight = top + (narrow ? this.Px(621) + 2 * gap : this.Px(414) + gap);
+        int orderHeight = this.Px(orders.MinimumContentHeight);
+        int sellerHeight = this.Px(sellers.MinimumContentHeight);
+        int minHeight = top + (narrow
+            ? this.Px(172) + orderHeight + sellerHeight + 2 * gap
+            : this.Px(164) + Math.Max(orderHeight, sellerHeight) + gap);
         int height = Math.Max(Height, minHeight);
         int width = Width - (height > Height ? SystemInformation.VerticalScrollBarWidth + gap / 2 : 0);
         int left = (width - gap) * 61 / 100;
-        int middle = narrow ? (height - top - 2 * gap) / 3 : (height - top - gap) / 2;
+        int middle = narrow ? height - top - 2 * gap - orderHeight - sellerHeight
+            : Math.Min((height - top - gap) * 46 / 100, height - top - gap - Math.Max(orderHeight, sellerHeight));
         var offset = AutoScrollPosition;
         for (int i = 0; i < metrics.Length; i++)
         {
@@ -77,8 +83,8 @@ internal sealed class Dashboard : Panel
         int bottom = top + middle + gap;
         if (narrow)
         {
-            orders.SetBounds(offset.X, offset.Y + bottom, width, middle);
-            bottom += middle + gap;
+            orders.SetBounds(offset.X, offset.Y + bottom, width, orderHeight);
+            bottom += orderHeight + gap;
             sellers.SetBounds(offset.X, offset.Y + bottom, width, height - bottom);
         }
         else
@@ -145,19 +151,28 @@ internal sealed class Metric : Card
     protected override void DrawContent(Graphics g, float w, float h)
     {
         float inset = w < 170 ? 12 : 16;
-        var font = new[] { Number, Title, Brand, Strong }.FirstOrDefault(f =>
-            g.MeasureString(value, f).Width <= w - inset * 2 - 36);
-        float y = (h - 80) / 2;
-        if (font != null)
-        {
-            g.Box(new RectangleF(w - inset - 34, y + 3, 34, 34), Quiet, 10);
-            g.IconAt(icon, Accent, w - inset - 28, y + 9, 22);
-            g.Write(value, font, Ink, inset, y, w - 36 - inset * 2, 40);
-        }
-        else g.Write(value, Small, Ink, inset, y, w - inset * 2, 40);
+        float y = (h - 74) / 2;
+        float width = w - inset * 2;
+        g.Box(new RectangleF(w - inset - 28, y + 4, 28, 28), Quiet, 8);
+        g.IconAt(icon, Accent, w - inset - 24, y + 8, 20);
+        using var font = FitValue(g, value, Math.Max(1, width - 32));
+        g.Write(value, font, Ink, inset, y, width - 32, 36);
         var label = w < 178 ? Small : Body;
         for (int i = 0; i < lines.Length; i++)
-            g.Write(lines[i], label, Ink, inset, y + 46 + 18 * i, w - 2 * inset, 18);
+        {
+            float measured = g.MeasureString(lines[i], label).Width;
+            using var fittedLabel = measured > width
+                ? new Font(label.FontFamily, Math.Max(10, label.Size * width / measured),
+                    label.Style, GraphicsUnit.Pixel) : null;
+            g.Write(lines[i], fittedLabel ?? label, Ink, inset, y + 38 + 17 * i, width, 17);
+        }
+    }
+
+    private static Font FitValue(Graphics g, string text, float width)
+    {
+        float measured = g.MeasureString(text, Number).Width;
+        float size = measured > width ? Math.Max(8, Number.Size * width / measured) : Number.Size;
+        return new Font(Number.FontFamily, size, Number.Style, GraphicsUnit.Pixel);
     }
 
     protected override void Dispose(bool disposing)
@@ -169,9 +184,11 @@ internal sealed class Metric : Card
 
 internal sealed class ListSection : Card
 {
+    private const int GridTop = 46, GridHeader = 30, GridBottom = 12;
     private readonly RecordGrid grid;
     private readonly Symbol symbol;
     private readonly string emptyTitle, description;
+    public int MinimumContentHeight => Math.Max(174, GridTop + GridHeader + GridBottom + grid.RowCount * RecordGrid.RowSize + 4);
 
     public ListSection(string title, Symbol icon, string empty, string detail,
         params (string Title, int Weight)[] columns) : base(title)
@@ -195,11 +212,11 @@ internal sealed class ListSection : Card
     {
         base.OnLayout(e);
         if (grid == null) return;
-        int top = this.Px(52);
+        int top = this.Px(GridTop);
         int gap = this.Px(16);
-        grid.ColumnHeadersHeight = this.Px(34);
+        grid.ColumnHeadersHeight = this.Px(GridHeader);
         grid.SetBounds(gap, top, Width - gap * 2,
-            grid.RowCount == 0 ? grid.ColumnHeadersHeight : Height - top - gap);
+            grid.RowCount == 0 ? grid.ColumnHeadersHeight : Height - top - this.Px(GridBottom));
     }
 
     protected override void DrawContent(Graphics g, float w, float h)
@@ -208,6 +225,6 @@ internal sealed class ListSection : Card
         if (symbol == Symbol.Coffee && w > 300)
             g.Write("Bugün", Small, Muted, w - 78, 12, 56, 28, StringAlignment.Far);
         if (grid.RowCount == 0)
-            Empty(g, symbol, emptyTitle, w < 275 ? "" : description, w, (h + 82) / 2);
+            Empty(g, symbol, emptyTitle, w < 275 ? "" : description, w, (h + 72) / 2);
     }
 }
