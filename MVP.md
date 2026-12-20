@@ -4,17 +4,17 @@
 
 ## Mevcut durum
 
-`Domain`, `Data`, `Business` ve `UI` projelerini içeren .NET 10 çözümü ve boş Windows Forms ana penceresi hazır. Beş alan modeli, SQLite şeması, ilk EF Core geçişi ve tanıtım verileri mevcut. Aşağıdaki modüllerin iş akışları ve ekranları planlama aşamasında.
+Dört üretim projesi, SQLite ve EF Core geçişleri, iş servisleri, yerel ML.NET tahmini ve otomatik testler hazır. Siparişten ödeme ve masa boşaltmaya kadar akış servisler üzerinden sınandı. Windows Forms başlangıcı boş ana pencereyi açar. DevExpress kurulumu, ekranların bağlanması ve görsel işlev testleri bekliyor.
 
 ## Teknoloji yığını
 
 - C# ve .NET 10, Visual Studio 2026, Windows Forms
 - DevExpress WinForms (zorunlu, kurulumu geçici olarak ertelendi)
 - SQLite ve Entity Framework Core
-- ML.NET (uygulanabilirliğe bağlı olarak planlanıyor)
+- ML.NET 5.0.1 (yerel SDCA regresyonu)
 - Git ve GitHub
 
-## Planlanan modüller
+## Servisleri hazır olan modüller
 
 | Modül | Kapsam |
 | --- | --- |
@@ -24,7 +24,7 @@
 | Mutfak Ekranı | Siparişleri görüntüleme ve durumlarını Bekliyor, Hazırlanıyor veya Hazır olarak güncelleme. |
 | Ödeme ve Hesap | Hesap ayrıntılarını görüntüleme, ödemeyi tamamlama, siparişi kapatma ve masayı müsait duruma getirme. |
 | Kontrol Paneli | Gerçek veritabanı kayıtlarından temel istatistikler üretme. |
-| Yapay Zeka | Yerel olarak çalışan bir gerçek makine öğrenmesi özelliği. Öncelikli seçenek, uygulanabilirliği doğrulanırsa ML.NET ile satış tahmini. |
+| Yapay Zeka | Ödenen siparişlerden günlük ciro tahmini, kronolojik değerlendirme, haftalık kıyas ve ayrı sentetik gösterim. |
 
 **Temel iş akışı** — Masa seçimi → Sipariş oluşturma → Mutfak → Sipariş hazır → Ödeme → Masanın boşaltılması
 
@@ -35,7 +35,7 @@
 - Maliyet ve kâr yönetimi
 - Gelişmiş raporlama ve ticari çok şubeli kullanım özellikleri
 
-## Kabul ölçütleri
+## Nihai uygulama için kabul ölçütleri
 
 - Sipariş iş akışı masa seçiminden masanın tekrar müsait olmasına kadar uçtan uca çalışır.
 - İlişkisel veriler kalıcı olarak saklanır ve kapsamda belirtilen oluşturma, okuma, güncelleme ve silme (CRUD) işlemleri çalışır.

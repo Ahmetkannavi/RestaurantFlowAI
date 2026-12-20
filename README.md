@@ -1,45 +1,36 @@
 # RestaurantFlow AI
 
-**Yapay Zeka Destekli Entegre Restoran ve Kafe Yönetim Sistemi**, ikinci sınıf Nesne Yönelimli Programlama dersi için C# ile geliştirilen bireysel bir Windows masaüstü projesidir.
+**Yapay Zeka Destekli Entegre Restoran ve Kafe Yönetim Sistemi**, ikinci sınıf Nesne Yönelimli Programlama dersi için C# ile geliştirilen bireysel Windows masaüstü projesidir.
 
-## Mevcut durum
+## Çalışan işlevler
 
-Dört projeli .NET 10 çözümü, boş Windows Forms ana penceresi ve SQLite veritabanı altyapısı hazır. İlk EF Core geçişi, beş alan modelinin şemasını ve tanıtım kayıtlarını oluşturur. Visual Studio başlangıç profili `RestaurantFlowAI.UI` projesini çalıştırır.
+Menü ve masa yönetimi, sipariş, mutfak, yerel ödeme kaydı ve kontrol paneli servisleri SQLite üzerinde çalışır. ML.NET ile günlük ciro tahmini için ödenmiş sipariş geçmişi veya açıkça seçilen sentetik gösterim kullanılabilir.
 
-## Mimari
+**Ekran durumu** — Visual Studio başlangıç projesi `RestaurantFlowAI.UI` boş bir Windows Forms ana penceresi açar. Zorunlu DevExpress kurulumu ve grafik ekranların servislere bağlanması sonraki aşamadadır.
 
-| Proje | Sorumluluk |
-| --- | --- |
-| `RestaurantFlowAI.Domain` | Restoran ve kafe yönetimine ait alan modelleri |
-| `RestaurantFlowAI.Data` | SQLite ve Entity Framework Core ile veri erişimi |
-| `RestaurantFlowAI.Business` | İş kuralları ve uygulama işlemleri |
-| `RestaurantFlowAI.UI` | Windows Forms ekranları. DevExpress WinForms, nihai uygulama için zorunludur ve kurulumu ertelenmiştir. |
+## Derleme ve sınama
 
-İş akışları ve ekranlar planlama aşamasındadır. Yapay zeka işlevleri için ML.NET kullanımı planlanmaktadır.
-
-## Derleme ve çalıştırma
-
-Windows üzerinde .NET 10 SDK gerekir. Visual Studio kullanıyorsanız Visual Studio 2026 ve **.NET masaüstü geliştirme** iş yükü ile `RestaurantFlowAI.sln` dosyasını açın.
-
-```powershell
-dotnet restore RestaurantFlowAI.sln
-dotnet build RestaurantFlowAI.sln --no-restore
-dotnet run --project RestaurantFlowAI.UI
-```
-
-## Veritabanını hazırlama
-
-Depo kökünden aşağıdaki komutları çalıştırın.
+Windows, .NET 10 SDK ve Visual Studio 2026 için .NET masaüstü geliştirme iş yükü kullanılır. Çözüm dosyası `RestaurantFlowAI.sln` dört üretim projesini ve xUnit test projesini içerir.
 
 ```powershell
 dotnet tool restore
+dotnet restore RestaurantFlowAI.sln
+dotnet build RestaurantFlowAI.sln
+dotnet test RestaurantFlowAI.sln --no-build
+dotnet run --file tests/DatabaseSmoke.cs
+```
+
+Testler kendi geçici veritabanlarını oluşturur. Kullanıcı veritabanını ayrıca hazırlamak veya yükseltmek için depo kökünden aşağıdaki komutu çalıştırın.
+
+```powershell
 dotnet ef database update --project RestaurantFlowAI.Data --startup-project RestaurantFlowAI.Data
 ```
 
-Veritabanı `%LOCALAPPDATA%\RestaurantFlowAI\restaurantflowai.db` konumunda oluşturulur. İlk geçiş iki kategori, üç ürün ve üç masa örneği ekler. Komut tekrar çalıştırıldığında örnek kayıtlar çoğalmaz ve silinmiş örnekler geri yüklenmez.
+Varsayılan konum `%LOCALAPPDATA%\RestaurantFlowAI\restaurantflowai.db`. İlk kurulum iki kategori, üç ürün ve üç masa ekler. Yeniden çalıştırma bu kayıtları çoğaltmaz. Boş ana pencereyi açmak için `dotnet run --project RestaurantFlowAI.UI` kullanılır.
 
-- Fiyatlar C# tarafında `decimal`, SQLite'ta tam sayı kuruş olarak saklanır. Kuruş altı kesir içeren tutarlar reddedilir. Sipariş kalemi eklendiği andaki fiyatı saklar.
-- Sipariş tarihleri UTC olarak saklanır. Masa doluluğu `ActiveOrders` üzerinden sorgulanır. Bir masada `Pending`, `Preparing` veya `Ready` durumunda aynı anda tek bir sipariş olabilir. EF Core, `Order.Total` için kalemleri siparişle birlikte yükler.
-- SQLite'ta bir geçiş `Orders` veya `OrderItems` tablosunu yeniden oluşturursa ilgili geçmiş koruma tetikleyicisini de yeniden kurun.
+## Belgeler
 
-Geçici veritabanında şema, veri bütünlüğü ve kalıcılık denetimlerini çalıştırmak için `dotnet run --file tests/DatabaseSmoke.cs` komutunu kullanın.
+- [MVP ve kapsam](MVP.md) · [Geliştirme durumu](docs/GELISTIRME_DURUMU.md)
+- [Mimari](docs/MIMARI.md) · [OOP ilkeleri](docs/OOP_PRENSIPLERI.md) · [Veritabanı](docs/VERITABANI.md)
+- [İş kuralları](docs/IS_KURALLARI.md) · [Satış tahmini ve ölçümler](docs/YAPAY_ZEKA.md)
+- [Test raporu](docs/TEST_RAPORU.md) · [Teknik borç](docs/TEKNIK_BORC.md) · [UI entegrasyon rehberi](docs/UI_ENTEGRASYON_REHBERI.md)
