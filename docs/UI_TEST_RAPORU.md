@@ -1,4 +1,6 @@
-# 007B masaüstü sınama raporu
+# Masaüstü sınama raporu
+
+## 007B önizlemesi
 
 20 Aralık 2026 · Windows x64 · .NET SDK 10.0.401 · .NET 10.0.16. Kapsam tek bilgisayarda çalışan, salt okunur Windows Forms önizlemesidir.
 
@@ -71,3 +73,12 @@ Yalıtılmış gösterim mevcut servislerle beş kategori, yirmi ürün, on iki 
 İlk görsel geçişte dar listelerde iç kaydırma ve odaksız tablolarda koyu satır vurgusu görüldü. Listeler içerik boyutuna göre yerleştirildi ve satır vurgusu tablo odağına bağlandı. Son görüntülerde iki listenin beşer satırına dış kaydırmayla erişildi. Uzun Türkçe kart etiketleri ve uç tutar alt boyutta incelendi. NuGet paket koşulu MSBuild ile değerlendirildi. DevExpress tasarım paketi yerelde mevcut, canlı tasarımcı doğrulaması bekliyor.
 
 Gerçek JPEG görüntüleri `artifacts/007C/preview/` içinde. Boş panel, dolu panel, 1366×768 pencere, asgari boyutta uç tutar, klavye odağı ve uç tutarlı listeler kaydedildi. Ekran okuyucu, monitörler arası DPI geçişi ve uzun süreli yük sınaması bu turda yapılmadı.
+
+## 007E · Referans denetimi
+
+[Onaylı SVG](download.svg) ile çalışan pencere karşılaştırıldı. Koyu yan menü, kırmızı seçim, dört hizalı gösterge, kırmızı satış çizgisi, doluluk halkası, son siparişler ve ürün çubukları doğrulandı. Referanstaki örnekler yerine servislerin sunduğu beş satıra kadar kayıt ve kuruşlu değerler gösteriliyor.
+
+- Yalıtılmış SQLite denemesinde 12 masa, 5 aktif sipariş, o gün 18 ödeme ve ₺22.785,00 günlük ciro görüldü. Ürün adetleri 17, 16, 14, 13 ve 13 olarak sıralandı. Eşit iki adet aynı uzunlukta gösterildi.
+- %125 ölçekte 1366×768 pencerede kesilen masa etiketi ve beşinci satır düzeltildi. ₺960.022.785,00 ile tekrar denendi. Alt+4 ile Sipariş Yönetimi yer tutucusu ve klavye odağı sınandı. Satır seçiminin durum rengini gizlemesi düzeltildi.
+- Debug ve Release derlemeleri hatasız ve uyarısız tamamlandı. İkisinde de 25 test geçti, başarısız ve atlanan yok. Geçici SQLite ve 120 DPI ile 96 DPI benzetimindeki arayüz sınamaları geçti. EF Core bekleyen model değişikliği bulmadı.
+- Asıl dosyanın SHA-256 değeri değişmedi. Bütünlük sonucu `ok`, yabancı anahtar ihlali yok. Üç geçiş ve yedi tetikleyici kaynakla eşleşti. Görüntüler yerel `artifacts/007E/preview/` klasöründe.

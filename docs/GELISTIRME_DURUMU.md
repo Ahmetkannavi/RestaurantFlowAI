@@ -40,3 +40,7 @@ Başlangıç kaydı `d5463b1`. Birleştirme ve gönderim için ayrı onay gereki
 Sahip 007B görsel temelini onayladı. Seçili menü işareti, klavye odağı, kart ölçüleri, TL ekseni ve dar pencere listeleri iyileştirildi. `Charts.cs`, `Controls.cs` ve `Dashboard.cs` güncellendi. Dört UI belgesinde sonuçlar ve sonraki altı ekranın servis ve denetim eşlemesi kaydedildi. Debug ve Release 25/25, SQLite ve arayüz sınamaları başarılı. [Görsel sınamalar](UI_TEST_RAPORU.md#007c-doğrulaması)
 
 Sırada lisans hakkı doğrulandıktan sonra Menü Yönetimi var. Yerel `DevExpress.Win.Design 26.1.5` paketi ve Visual Studio masaüstü iş yükü mevcut. DevExpress denetiminin tasarımcıda çalışması ve son ekranların bağlantıları bekliyor.
+
+## 007E · Görsel tasarım onaylandı
+
+[Onaylı SVG](download.svg) temelinde antrasit menü, kırmızı seçim, dört gösterge, satış çizgisi, masa halkası ve satış adedine orantılı ürün çubukları uygulandı. [Tasarım sistemi](TASARIM_SISTEMI.md) ve [sınama sonuçları](UI_TEST_RAPORU.md) güncellendi. Altı işlevsel ekran ve lisanslı DevExpress geçişi bekliyor.

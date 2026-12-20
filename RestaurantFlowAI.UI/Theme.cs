@@ -5,7 +5,7 @@ namespace RestaurantFlowAI.UI;
 
 internal static class Theme
 {
-    public static readonly Color Canvas = Color.FromArgb(0xFA, 0xFA, 0xFA);
+    public static readonly Color Canvas = Color.FromArgb(245, 245, 245);
     public static readonly Color Paper = Color.White;
     public static readonly Color Ink = Color.FromArgb(32, 32, 32);
     public static readonly Color Accent = Color.FromArgb(185, 28, 28);
@@ -13,9 +13,9 @@ internal static class Theme
     public static readonly Color Border = Color.FromArgb(229, 229, 229);
     public static readonly Color Muted = Color.FromArgb(115, 115, 115);
     public static readonly Color OnDark = Color.FromArgb(190, 190, 190);
-    public static readonly Color DarkHover = Color.FromArgb(55, 55, 55);
-    public static readonly Color DarkRule = Color.FromArgb(65, 65, 65);
-    public const int Gap = 16, Inset = 24, Radius = 12, ButtonHeight = 44;
+    public static readonly Color SoftInk = Color.FromArgb(83, 83, 83);
+    public static readonly Color DarkRule = Color.FromArgb(78, 78, 78);
+    public const int Gap = 16, Inset = 24, Radius = 16, ButtonHeight = 44;
     public static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
 
     public static string Money(decimal amount) => amount.ToString("C2", Turkish);
@@ -27,9 +27,9 @@ internal static class Theme
 
     public static readonly Font Small = Face(13), Body = Face(15), Strong = Face(15, true),
         Caption = Face(12, true), Section = Face(17, true), Brand = Face(19, true),
-        Title = Face(28, true), Number = Face(30, true), Large = Face(38, true);
+        Title = Face(32, true), Number = Face(30, true), Large = Face(34, true);
     public static readonly Font FieldFont = new("Segoe UI", 10.5f);
-    public static readonly Font GridHeading = new("Segoe UI", 10, FontStyle.Bold);
+    public static readonly Font GridHeading = new("Segoe UI Semibold", 10);
 
     public static float ScaleFactor(this Control view) => view.DeviceDpi / 96f;
     public static int Px(this Control view, int logical) => view.LogicalToDeviceUnits(logical);

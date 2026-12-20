@@ -11,7 +11,7 @@ internal sealed class Sidebar : Panel
         ("Ödeme ve Hesap", Symbol.Card), ("Yapay Zeka", Symbol.Forecast)
     ];
     private readonly ActionButton[] entries;
-    private string update = "Henüz yenilenmedi";
+
 
     public Sidebar(Action<int> navigate)
     {
@@ -37,52 +37,35 @@ internal sealed class Sidebar : Panel
         return Pages[index];
     }
 
-    public void SetUpdate(string text)
-    {
-        update = text;
-        AccessibleDescription = $"Son güncelleme, {text}";
-        Invalidate();
-    }
-
     private int ItemTop(int i)
     {
-        bool compact = Height < this.Px(636);
-        int section = compact ? 28 : 40;
-        return (compact ? 112 : 124) + i * (compact ? 48 : 52) + (i >= 1 ? section : 0) + (i >= 6 ? section : 0);
+        int step = Math.Clamp((int)(Height / this.ScaleFactor() / 13), 48, 58);
+        return (Height < this.Px(640) ? 76 : 90) + i * step;
     }
 
     protected override void OnLayout(LayoutEventArgs e)
     {
         base.OnLayout(e);
         if (entries == null) return;
+        int inset = Width / 13;
         for (int i = 0; i < entries.Length; i++)
-            entries[i].SetBounds(this.Px(12), this.Px(ItemTop(i)), Width - this.Px(24), this.Px(ButtonHeight));
+            entries[i].SetBounds(inset, this.Px(ItemTop(i)), Width - 2 * inset, this.Px(ButtonHeight));
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
         var (w, h) = g.Prepare(this);
-        g.Box(new RectangleF(20, 27, 36, 36), Accent, 10);
-        g.IconAt(Symbol.Serve, Paper, 25, 32, 26);
-        g.Write("RestaurantFlow AI", Brand, Paper, 65, 24, w - 68, 40);
-        g.Write("Akıllı Yönetim, Güçlü Restoranlar.", Small, OnDark, 20, 66, w - 28, 24);
+        float x = w / 13;
+        float y = ItemTop(0) / 2f;
+        g.Box(new RectangleF(x, y - 20, 40, 40), Accent, 16);
+        g.IconAt(Symbol.Serve, Paper, x + 6, y - 14, 28);
+        g.Write("RestaurantFlow", w < 226 ? Section : Brand, Paper, x + 50, y - 23, w - x - 54, 26);
+        g.Write("AI • Yönetim Sistemi", Small, OnDark, x + 50, y + 2, w - x - 54, 22);
         using var divider = new Pen(DarkRule);
-        g.DrawLine(divider, 20, 105, w - 20, 105);
-        int offset = h < 636 ? 28 : 32;
-        g.Write("İŞLEMLER", Caption, OnDark, 26, ItemTop(1) - offset, w - 30, 24);
-        g.Write("ANALİZ", Caption, OnDark, 26, ItemTop(6) - offset, w - 30, 24);
-        if (h < ItemTop(6) + 130)
-        {
-            g.IconAt(Symbol.Clock, OnDark, 24, h - 36, 18);
-            g.Write("Son güncelleme", Small, OnDark, 51, h - 40, 100, 26);
-            g.Write(update, Small, Paper, 148, h - 40, w - 160, 26, StringAlignment.Far);
-            return;
-        }
-        g.DrawLine(divider, 20, h - 85, w - 20, h - 85);
-        g.IconAt(Symbol.Clock, OnDark, 24, h - 54, 20);
-        g.Write("Son güncelleme", Small, OnDark, 56, h - 65, w - 64, 20);
-        g.Write(update, Strong, Paper, 56, h - 45, w - 64, 24);
+        g.DrawLine(divider, x + 4, h - 78, w - x - 4, h - 78);
+        g.Write("Akıllı Yönetim,", Small, OnDark, x + 6, h - 64, w - 36, 22);
+        g.Write("Güçlü Restoranlar.", Body, Paper, x + 6, h - 43, w - 36, 22);
     }
 }
 
@@ -90,6 +73,8 @@ internal sealed class PageHeader : Panel
 {
     public ActionButton Reload { get; } = new("Yenile", Symbol.Refresh) { Name = "Reload", AccessibleName = "Yenile, F5" };
     private string subtitle = "";
+
+    public void SetUpdate(string text) => Reload.AccessibleDescription = $"Son güncelleme, {text}";
 
     public PageHeader()
     {
@@ -116,9 +101,9 @@ internal sealed class PageHeader : Panel
     {
         var g = e.Graphics;
         var (w, h) = g.Prepare(this);
-        g.Write(Text, Title, Ink, 0, h / 2 - 32, w - 130, 38);
-        g.IconAt(Symbol.Calendar, Muted, 1, h / 2 + 11, 17);
-        g.Write(subtitle, Body, Ink, 26, h / 2 + 6, w - 160, 26);
+        float y = h / 2;
+        g.Write(Text, Title, Ink, 0, y - 33, w - 138, 42);
+        g.Write(subtitle, Body, Muted, 1, y + 8, w - 138, 24);
     }
 }
 

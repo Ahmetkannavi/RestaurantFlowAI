@@ -58,8 +58,10 @@ internal static class UiSmoke
         await Task.Yield();
         await WaitFor(() => reload.Enabled);
         Console.WriteLine($"Ekran {Screen.FromControl(form).Bounds.Size}, DPI {form.DeviceDpi}, ilk okuma {timer.ElapsedMilliseconds} ms.");
-        Check(panel.Visible && controls[3].AccessibleName == "Boş Masalar, 0", "Boş veritabanı gösterilemedi.");
-        Check(controls[0].AccessibleName == "Günlük Ciro, ₺0,00", "Sıfır tutar yanlış.");
+        Check(controls.Length == 8 && controls[4].AccessibleDescription!.Split("₺").Length == 8,
+            "Özet bölümleri veya yedi günlük seri eksik.");
+        Check(panel.Visible && controls[5].AccessibleDescription == "0 boş masa, 0 dolu masa.", "Boş veritabanı gösterilemedi.");
+        Check(controls[0].AccessibleName! == "Günlük Ciro, ₺0,00", "Sıfır tutar yanlış.");
         for (int i = 1; i <= 6; i++)
         {
             Button($"Page{i}").PerformClick();
@@ -87,12 +89,12 @@ internal static class UiSmoke
         await WaitFor(() => reload.Enabled);
         Check(service.Calls == 2 && !panel.Visible, "İkinci okuma başladı veya sayfa değişti.");
         Button("Page0").PerformClick();
-        Check(controls[0].AccessibleName == "Günlük Ciro, ₺59,85" && controls[2].AccessibleName == "Aktif Siparişler, 1",
+        Check(controls[0].AccessibleName! == "Günlük Ciro, ₺59,85" && controls[2].AccessibleName! == "Aktif Sipariş, 1",
             "Ödenen ve etkin siparişler karıştı.");
         var grids = controls.SelectMany(c => c.Controls.OfType<DataGridView>()).ToArray();
         Check(grids[0].RowCount == 2 && grids[0][3, 0].Value?.ToString() == "Bekliyor"
             && grids[0][4, 1].Value?.ToString() == "₺59,85"
-            && grids[1][0, 0].Value?.ToString() == "Türk Kahvesi", "Liste içeriği yanlış.");
+            && grids[1][0, 0].Value?.ToString() == "Türk Kahvesi" && grids[1][1, 0].Value?.ToString() == "3", "Liste içeriği yanlış.");
 
         form.WindowState = FormWindowState.Normal;
         foreach (var size in new[] { form.MinimumSize, new Size(1366, 768), new Size(1920, 1080) })
@@ -102,9 +104,11 @@ internal static class UiSmoke
             Console.WriteLine($"Pencere {form.Size}, panel {panel.ClientSize}, dikey kaydırma {panel.VerticalScroll.Visible}.");
             Check(!panel.HorizontalScroll.Visible && controls.All(c => c.Width > 0 && c.Height > 0),
                 "Yatay taşma veya kayıp bölüm var.");
+            Check(controls.Take(4).All(c => c.Top == controls[0].Top && c.Height == controls[0].Height),
+                "Gösterge kartları hizalı değil.");
             foreach (var grid in grids)
                 foreach (DataGridViewColumn column in grid.Columns)
-                    Check(column.Width >= column.GetPreferredWidth(DataGridViewAutoSizeColumnMode.ColumnHeader, true),
+                    Check(!column.Visible || column.Width >= column.GetPreferredWidth(DataGridViewAutoSizeColumnMode.ColumnHeader, true),
                         $"Sütun başlığı sığmıyor. {column.HeaderText}");
             foreach (var c in controls)
                 Check(!controls.Any(other => c != other && c.Bounds.IntersectsWith(other.Bounds)), "Bölümler örtüşüyor.");

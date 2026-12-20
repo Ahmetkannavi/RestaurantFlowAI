@@ -16,11 +16,11 @@ Dört üretim projesi, SQLite ve EF Core geçişleri, iş servisleri, yerel ML.N
 
 ## Onaylı görsel kimlik
 
-[Modern Red Hospitality](docs/TASARIM_SISTEMI.md) ve Segoe UI önizlemede uygulanır. Hedef dağılım yaklaşık %60 beyaz ve açık nötr yüzeyler, %30 antrasit ve gri, %10 mat kırmızı vurgudur.
+[Modern Red Hospitality](docs/TASARIM_SISTEMI.md), [007E referansı](docs/download.svg) ve Segoe UI önizlemede uygulanır. Hedef dağılım yaklaşık %60 beyaz ve açık nötr yüzeyler, %30 antrasit ve gri, %10 mat kırmızı vurgudur.
 
 | Kullanım | Renk |
 | --- | --- |
-| Kırık beyaz, beyaz ve açık gri yüzeyler | `#FAFAFA`, `#FFFFFF`, `#F5F5F5` |
+| Ana zemin ve beyaz kartlar | `#F5F5F5`, `#FFFFFF` |
 | Antrasit ve ikincil metin | `#202020`, `#737373` |
 | Kenarlıklar | `#E5E5E5` |
 | Mat kırmızı vurgu | `#B91C1C` |

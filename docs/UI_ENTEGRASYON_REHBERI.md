@@ -1,14 +1,14 @@
 # Windows Forms entegrasyonu
 
-007B önizlemesinde standart Windows Forms ile Kontrol Paneli çalışır. Kalan altı ekran görsel onayı bekler. `DevExpress.Win 26.1.5` çalışma zamanı 007A aşamasında doğrulandı. Başvuru önizlemede kapalıdır. DevExpress geliştirme hakkı ve görsel tasarımcı desteği ayrıca doğrulanmalıdır. [Lisans](../README.md#devexpress-ve-lisans) · [Tasarım sistemi](TASARIM_SISTEMI.md)
+007E önizlemesinde standart Windows Forms ile Kontrol Paneli çalışır. Kalan altı ekran görsel onayı bekler. `DevExpress.Win 26.1.5` çalışma zamanı 007A aşamasında doğrulandı. Başvuru önizlemede kapalıdır. DevExpress geliştirme hakkı ve görsel tasarımcı desteği ayrıca doğrulanmalıdır. [Lisans](../README.md#devexpress-ve-lisans) · [Tasarım sistemi](TASARIM_SISTEMI.md)
 
 ## Modern Red Hospitality
 
-Sonraki her UI uygulama görevinde yerel `frontend-design` ve `ui-ux-pro-max` becerilerini okuyup uygulayın. Yazı tipi Segoe UI'dır.
+Sonraki her UI uygulama görevinde yerel `frontend-design` ve `ui-ux-pro-max` becerilerini okuyup uygulayın. [007E görsel referansını](download.svg) ve [tasarım sistemini](TASARIM_SISTEMI.md) izleyin. Yazı tipi Segoe UI'dır.
 
 | Yaklaşık pay | Kullanım |
 | --- | --- |
-| %60 | Genel zemin `#FAFAFA`, beyaz içerik yüzeyleri `#FFFFFF`, açık gri bölümler `#F5F5F5` |
+| %60 | Genel zemin `#F5F5F5`, beyaz içerik yüzeyleri `#FFFFFF`, açık gri bölümler `#F5F5F5` |
 | %30 | Antrasit `#202020`, ikincil metin `#737373`, kenarlıklar `#E5E5E5` |
 | %10 | Birincil eylem ve seçili öğe gibi küçük vurgularda mat kırmızı `#B91C1C` |
 
@@ -71,7 +71,7 @@ Her satır ayrı bir kullanıcı işlemine karşılık gelir. Sepet için kalem 
 
 Kurulu Visual Studio sürümü 18.13 ve .NET masaüstü iş yükü doğrulandı. MSBuild değerlendirmesinde `UseLicensedDevExpress` etkinleştirildiğinde `DevExpress.Win 26.1.5` başvurusu oluşur. Varsayılan önizlemede bu başvuru boş kalır. Aynı sürümün ayrı `DevExpress.Win.Design` paketi kurulu bileşenlerin yerel paket dizininde bulundu. UI projesine eklenmedi. Geliştirme hakkı doğrulandıktan sonra önce tek bir küçük ekranı açarak tasarım yüzeyini, araç kutusunu, kaydetme ve yeniden açmayı ve çalışma zamanı görüntüsünü sınayın. Şu aşamada DevExpress denetimiyle tasarımcı testi tamamlanmadı. [Paket açıklaması](https://www.nuget.org/packages/DevExpress.Win/26.1.5) · [Deneme koşulları](../README.md#devexpress-ve-lisans)
 
-Mevcut menüyü, DPI kurallarını, DTO eşlemelerini ve arka planda servis çağrılarını koruyun. Önce menü ekranında `GridControl/GridView`, `TextEdit`, `LookUpEdit`, `SpinEdit`, `SimpleButton` ve `DXErrorProvider` ile liste, form ve doğrulama düzenini sınayın. Ardından diğer ekranlar bu düzeni paylaşabilir. Kontrol Panelinde uygun karşılıklar listeler için `GridControl`, satış çizgisi ve masa halkası için `ChartControl`, yüzeyler için `PanelControl` ve gezinme gerekirse `AccordionControl` olur. Türkçe para, eksen, boş durum, odak ve seçili görünümü karşılaştırın.
+Mevcut menüyü, DPI kurallarını, DTO eşlemelerini ve arka planda servis çağrılarını koruyun. Önce menü ekranında `GridControl/GridView`, `TextEdit`, `LookUpEdit`, `SpinEdit`, `SimpleButton` ve `DXErrorProvider` ile liste, form ve doğrulama düzenini sınayın. Ardından diğer ekranlar bu düzeni paylaşabilir. Kontrol Panelinde uygun karşılıklar listeler için `GridControl`, satış çizgisi ve masa halkası için `ChartControl`, ürün çubukları için `RepositoryItemProgressBar`, yüzeyler için `PanelControl` ve gezinme gerekirse `AccordionControl` olur. Türkçe para, eksen, boş durum, odak ve seçili görünümü karşılaştırın.
 
 | Sıra ve ekran | Veri, eylem ve doğrulama | Önerilen denetimler |
 | --- | --- | --- |

@@ -6,7 +6,7 @@
 
 Menü ve masa yönetimi, sipariş, mutfak, yerel ödeme kaydı ve kontrol paneli servisleri SQLite üzerinde çalışır. ML.NET ile günlük ciro tahmini için ödenmiş sipariş geçmişi veya açıkça seçilen sentetik gösterim kullanılabilir.
 
-**007B masaüstü önizlemesi** — `RestaurantFlowAI.UI` gerçek verilerle çalışan salt okunur Kontrol Panelini açar. Altı gösterge, yedi günlük satışlar, masa durumu, son siparişler ve çok satan ürünler hazır. F5 verileri yeniler. Alt+1…7 bölümler arasında geçiş yapar. Diğer altı ekran yalnızca planlanan konumlarını gösterir.
+**007E masaüstü önizlemesi** — `RestaurantFlowAI.UI` gerçek verilerle çalışan salt okunur Kontrol Panelini açar. [Onaylı tasarım](docs/download.svg) dört göstergeyi, satış çizgisini, masa halkasını, son siparişleri ve satış adediyle orantılı ürün çubuklarını bir arada gösterir. F5 verileri yeniler. Alt+1…7 bölümler arasında geçiş yapar. Diğer altı ekran yalnızca planlanan konumlarını gösterir.
 
 ## DevExpress ve lisans
 

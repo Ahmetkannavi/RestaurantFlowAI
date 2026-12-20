@@ -12,7 +12,8 @@
 
 - Teknik tanımlayıcıları İngilizce yaz. Kod yorumlarını, belgeleri ve kullanıcıya gösterilen metinleri Türkçe yaz.
 - Sonraki her arayüz uygulama görevinde yerel `frontend-design` ve `ui-ux-pro-max` becerilerinin `SKILL.md` dosyalarını oku ve uygula.
-- [Modern Red Hospitality](docs/UI_ENTEGRASYON_REHBERI.md#modern-red-hospitality) kimliğini ve Segoe UI yazı tipini kullan. Yaklaşık %60 açık yüzey, %30 antrasit ve gri, %10 mat kırmızı vurgu hedefle. Durumları erişilebilir Türkçe metinlerle belirt.
+- Tüm yeni ekranlarda [007E tasarım sistemini](docs/TASARIM_SISTEMI.md) ve sahibin onayladığı [download.svg](docs/download.svg) referansını izle. SVG'deki tutarlar ve kayıtlar yalnızca örnektir. Segoe UI, kalıcı #202020 yan menü, beyaz marka, altta slogan, beyaz simge ve metinli #B91C1C seçili öğe kullan. Ana zemin #F5F5F5, kartlar beyaz, kenarlıklar #E5E5E5, ikincil metin #737373 olmalıdır.
+- Dört kompakt göstergeyi, kırmızı ciro vurgusunu, kırmızı satış çizgisini, masa halkasını ve satış adedine orantılı ürün çubuklarını koru. Klavye odağını görünür tut. Durumları Türkçe metinle belirt.
 
 ## Git ve doğrulama
 

@@ -13,7 +13,7 @@ public partial class MainForm : Form
     private int current;
     private bool refreshing;
     private string? error;
-    private string date = RestaurantTime.Local(DateTime.UtcNow).ToString("d MMMM yyyy dddd", Turkish);
+    private string date = RestaurantTime.Local(DateTime.UtcNow).ToString("d MMMM yyyy • dddd", Turkish);
 
     public MainForm() : this(RestaurantServices.CreateReadOnlyDashboard()) { }
 
@@ -51,9 +51,9 @@ public partial class MainForm : Form
         if (menu == null || WindowState == FormWindowState.Minimized) return;
         var w = ClientSize.Width;
         var h = ClientSize.Height;
-        var gap = this.Px(w > this.Px(1550) ? 32 : Inset);
-        int side = this.Px(244);
-        int top = this.Px(h >= this.Px(800) ? 108 : 88);
+        var gap = this.Px(w < this.Px(1150) ? 16 : Inset);
+        int side = Math.Clamp(w * 155 / 800, this.Px(210), this.Px(288));
+        int top = Math.Clamp(h * 61 / 480, this.Px(76), this.Px(106));
         menu.SetBounds(0, 0, side, h);
         header.SetBounds(side + gap, 0, w - side - 2 * gap, top);
         dashboard.Bounds = notice.Bounds = new Rectangle(header.Left, top, header.Width, h - top - gap);
@@ -100,21 +100,21 @@ public partial class MainForm : Form
         bool restoreFocus = header.Reload.Focused;
         header.Reload.Enabled = false;
         header.Reload.Text = "Okunuyor";
-        menu.SetUpdate("Yenileniyor…");
+        header.SetUpdate("Yenileniyor…");
         try
         {
             var data = await Task.Run(service.Get);
             if (IsDisposed || Disposing) return;
             dashboard.Bind(data);
-            date = data.Today.ToString("d MMMM yyyy dddd", Turkish);
-            menu.SetUpdate(RestaurantTime.Local(DateTime.UtcNow).ToString("HH:mm:ss", Turkish));
+            date = data.Today.ToString("d MMMM yyyy • dddd", Turkish);
+            header.SetUpdate(RestaurantTime.Local(DateTime.UtcNow).ToString("HH:mm:ss", Turkish));
             error = null;
         }
         catch (Exception ex)
         {
             if (IsDisposed || Disposing) return;
             error = Feedback.Error(ex);
-            menu.SetUpdate("Yenilenemedi");
+            header.SetUpdate("Yenilenemedi");
         }
         finally
         {

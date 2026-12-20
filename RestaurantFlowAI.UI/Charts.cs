@@ -22,6 +22,7 @@ internal sealed class SalesChart : Card
     public void Display(IReadOnlyList<DailySales> sales)
     {
         days = sales;
+        if (cursor >= days.Count) cursor = -1;
         AccessibleDescription = string.Join(", ", days.Select(DayLabel));
         Invalidate();
     }
@@ -101,7 +102,7 @@ internal sealed class SalesChart : Card
         bool needsRow = g.MeasureString(info, Small).Width > w - 230;
         float plot = baseline - (needsRow ? 69 : 52);
         using var grid = new Pen(Border) { DashPattern = [4, 4] };
-        using var line = new Pen(Accent, 2.5f) { LineJoin = LineJoin.Round };
+        using var line = new Pen(Accent, 3.5f) { LineJoin = LineJoin.Round };
         using var red = new SolidBrush(Accent);
         int ticks = peak == 0 ? 0 : 3;
         for (int i = 0; i <= ticks; i++)
@@ -115,7 +116,7 @@ internal sealed class SalesChart : Card
             baseline - (ceiling > 0 ? (float)(d.Revenue / ceiling) * plot : 0))).ToArray();
         if (peak > 0 && points.Length > 1)
         {
-            using var tint = new SolidBrush(Color.FromArgb(14, Accent));
+            using var tint = new SolidBrush(Color.FromArgb(18, Accent));
             g.FillPolygon(tint, [..points, new PointF(points[^1].X, baseline), new PointF(AxisLeft, baseline)]);
         }
         if (points.Length > 1) g.DrawLines(line, points);
@@ -190,10 +191,10 @@ internal sealed class TableSummary : Card
         }
 
         float center = (h + 36) / 2;
-        float diameter = Math.Min(Math.Min(h - 92, w * .39f), 196);
+        float diameter = Math.Min(Math.Min(h - 78, w * .39f), 196);
         float left = w * .27f;
         var bounds = new RectangleF(left - diameter / 2, center - diameter / 2, diameter, diameter);
-        using var track = new Pen(Ink, diameter * .11f);
+        using var track = new Pen(Border, diameter * .155f);
         using var busy = new Pen(Accent, track.Width);
         g.DrawEllipse(track, bounds);
         if (occupied > 0) g.DrawArc(busy, bounds, -90, 360f * occupied / total);
@@ -201,16 +202,14 @@ internal sealed class TableSummary : Card
         g.Write("Masa", Small, Muted, 0, center + 9, 2 * left, 20, StringAlignment.Center);
 
         float x = .56f * w;
-        using var rule = new Pen(Border);
-        g.DrawLine(rule, x, center, w - 20, center);
-        Legend(center - 26, Ink, "Boş", free);
-        Legend(center + 26, Accent, "Dolu", occupied);
+        Legend(center - 25, Accent, "Dolu", occupied);
+        Legend(center + 25, Border, "Boş", free);
 
         void Legend(float y, Color color, string label, int count)
         {
             g.Box(new RectangleF(x, y - 5, 10, 10), color, 3);
             g.Write(label, Body, Ink, x + 18, y - 14, 46, 28);
-            g.Write(Count(count), Brand, Ink, x + 62, y - 14, w - x - 82, 28, StringAlignment.Far);
+            g.Write(Count(count), Brand, Ink, x + 50, y - 14, w - x - 66, 28, StringAlignment.Far);
         }
     }
 }
