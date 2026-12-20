@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "Restoran ve Kafe Yönetim Sistemi",
+    "Projects": [
+      {
+        "Path": "RestaurantFlowAI.UI\\RestaurantFlowAI.UI.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
