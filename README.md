@@ -6,7 +6,12 @@
 
 Menü ve masa yönetimi, sipariş, mutfak, yerel ödeme kaydı ve kontrol paneli servisleri SQLite üzerinde çalışır. ML.NET ile günlük ciro tahmini için ödenmiş sipariş geçmişi veya açıkça seçilen sentetik gösterim kullanılabilir.
 
-**007E masaüstü önizlemesi** — `RestaurantFlowAI.UI` gerçek verilerle çalışan salt okunur Kontrol Panelini açar. [Onaylı tasarım](docs/download.svg) dört göstergeyi, satış çizgisini, masa halkasını, son siparişleri ve satış adediyle orantılı ürün çubuklarını bir arada gösterir. F5 verileri yeniler. Alt+1…7 bölümler arasında geçiş yapar. Diğer altı ekran yalnızca planlanan konumlarını gösterir.
+**009A masaüstü önizlemesi** — Açılışta rol seçilir. Yöneticiyim, Garsonum ve Aşçıyım ilgili giriş durumunu gösterir. Yönetici ekranındaki Yönetim Panelini Aç, salt okunur Kontrol Paneli önizlemesini açar. Kaydol, hesap kaydının henüz kullanılamadığını bildirir. Rol seçimi kimlik doğrulamaz ve yetki denetimi sağlamaz. [Onaylı tasarım](docs/download.svg) dört göstergeyi, satış çizgisini, masa halkasını, son siparişleri ve satış adediyle orantılı ürün çubuklarını bir arada gösterir. F5 verileri yeniler. Alt+1…7 bölümler arasında geçiş yapar. Alt+2 ile Menü Yönetimi, Alt+3 ile Masa Yönetimi açılır. Diğer dört bölüm yer tutucudur.
+
+**Veri güvenliği** — Normal çalıştırmada yönetim ekranları yerel veritabanına yazar. Önce kurulum geçişlerini tamamlayın. Denemelerde aşağıdaki geçici veritabanı sınamalarını kullanın.
+
+- Menüde Ürünler ve Kategoriler arasında geçin. Adla arayın, duruma veya kategoriye göre süzün. Satırı seçerek düzenleyin, pasife alın, etkinleştirin veya silin. Fiyatı örneğin 49,95 biçiminde girin.
+- Masalarda durum süzgecini kullanıp bir kart seçin. Dolu masada Düzenle ile numara ve kapasiteyi güncelleyebilirsiniz. Siparişin açılış numarası saklanır. Masayı Boşalt, bekleyen veya hazırlanan sipariş için tutarı göstererek iptal onayı ister. Hazır sipariş 008B ödeme ekranını gerektirir. Dolu masada silme ve pasife alma kapalıdır. Sipariş geçmişi olan kayıtları silmek yerine pasife alabilirsiniz.
 
 ## DevExpress ve lisans
 
@@ -24,7 +29,9 @@ dotnet restore RestaurantFlowAI.sln
 dotnet build RestaurantFlowAI.sln
 dotnet test RestaurantFlowAI.sln --no-build
 dotnet run --file tests/DatabaseSmoke.cs
+dotnet run --file tests/RoleSmoke.cs
 dotnet run --file tests/UiSmoke.cs
+dotnet run --file tests/ManagementSmoke.cs
 ```
 
 Testler kendi geçici veritabanlarını oluşturur. Önizleme geçiş çalıştırmaz. İlk kurulum için aşağıdaki komutu depo kökünden çalıştırın. Mevcut bir dosyayı yükseltmeden önce yedek alın ve yedeği doğrulayın. Geçişler zaten uygulanmışsa bu adımı atlayın.

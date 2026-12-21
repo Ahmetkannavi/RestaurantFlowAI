@@ -1,6 +1,6 @@
 # Windows Forms entegrasyonu
 
-007E önizlemesinde standart Windows Forms ile Kontrol Paneli çalışır. Kalan altı ekran görsel onayı bekler. `DevExpress.Win 26.1.5` çalışma zamanı 007A aşamasında doğrulandı. Başvuru önizlemede kapalıdır. DevExpress geliştirme hakkı ve görsel tasarımcı desteği ayrıca doğrulanmalıdır. [Lisans](../README.md#devexpress-ve-lisans) · [Tasarım sistemi](TASARIM_SISTEMI.md)
+008A sürümünde Kontrol Paneli, Menü ve Masa Yönetimi standart Windows Forms ile çalışır. Dört ekran yer tutucudur. `DevExpress.Win 26.1.5` çalışma zamanı 007A aşamasında doğrulandı. Başvuru önizlemede kapalıdır. DevExpress geliştirme hakkı ve görsel tasarımcı desteği ayrıca doğrulanmalıdır. [Lisans](../README.md#devexpress-ve-lisans) · [Tasarım sistemi](TASARIM_SISTEMI.md)
 
 ## Modern Red Hospitality
 
@@ -16,9 +16,17 @@ Kırmızıyı geniş arka planlara yaymayın. Aşırı doygun renklerden, sert g
 
 ## Başlangıç ve yaşam süresi
 
-Önizleme `MainForm` içinde tek bir `IDashboardService` tutar. Başlangıçta `RestaurantServices.CreateReadOnlyDashboard()` çağrılır. Her yenileme `await Task.Run(service.Get)` ile tek bir özet okur. Eksik veritabanı oluşturulmaz, geçiş uygulanmaz. Sayfa değişimi sorgu başlatmaz.
+Program önce antrasit rol seçimi penceresini açar. Yöneticiyim, Garsonum ve Aşçıyım kendi giriş durumu ekranlarını açar. Yönetici ekranındaki Yönetim Panelini Aç mevcut önizlemeye geçer. Kaydol, çalışan kaydının durumunu açıklar. Geri Dön veya Esc, rol seçimine döner.
 
-Aşağıdaki örnek ileride yazma ekranları onaylandığında kullanılacak servisleri gösterir. Geçişleri kurulum sırasında, varsa doğrulanmış yedekten sonra uygulayın. Tek bir `RestaurantServices` örneğinden her ekrana yalnız ihtiyaç duyduğu arayüzü verin. İşlem başına bağlamı servis yönetir.
+Bu önizlemede kimlik doğrulama, hesap kaydı ve yönetici onayı bulunmaz. Gerçek formlar ilgili servisler hazır olduğunda eklenebilir. Rol ekranı veritabanına bağlanmaz. Pencerenin yerleşimini ve önizleme geçişini sınamak için `dotnet run --file tests/RoleSmoke.cs` çalıştırın. Elle inceleme için sonuna `-- --preview` ekleyin. Bu modda yönetim paneli geçici SQLite dosyasını kullanır.
+
+Normal açılışta panel salt okunur `IDashboardService` kullanır. Yönetim ekranları `RestaurantServices` içinden yalnızca kategori, ürün ve masa servislerini alır. Geçici sınamada tüm sayfalar aynı yalıtılmış servis grubunu kullanır. Geçişler kendiliğinden uygulanmaz. Her servis çağrısı kendi bağlamını kapatır.
+
+`ManagementPage` yenileme, seçim eylemleri ve işlem geri bildirimini paylaşır. `EditDialog` kullanıcı girdisini UI iş parçacığında okur. Servis işlemleri arka planda çalışır. Ad ve fiyat kuralları servistedir. Etkinlik ayrı bir eylemdir. Kategori pasifken ürünün kendi seçimi korunur. Ürün filtresi ürünün etkinlik alanına bakar. Satışa engel kategori ayrıca belirtilir.
+
+`TablePage` doluluğu `ActiveOrderId` ile gösterir. Numara düzenlemesi siparişin açılış numarasını değiştirmez. Masayı Boşalt seçili masanın açık siparişini yeniden okur ve iptale uygun hesabı açık onayla `CancelConfirmed` üzerinden kapatır. Hazır siparişin ödemesi için 008B’de aynı sipariş kimliğini ödeme ekranına iletin. Başarılı işlem sonrası masa listesi ve pano yeniden okunur.
+
+Aşağıdaki örnek servisleri gösterir.
 
 ```csharp
 using RestaurantFlowAI.Business;
@@ -71,7 +79,7 @@ Her satır ayrı bir kullanıcı işlemine karşılık gelir. Sepet için kalem 
 
 Kurulu Visual Studio sürümü 18.13 ve .NET masaüstü iş yükü doğrulandı. MSBuild değerlendirmesinde `UseLicensedDevExpress` etkinleştirildiğinde `DevExpress.Win 26.1.5` başvurusu oluşur. Varsayılan önizlemede bu başvuru boş kalır. Aynı sürümün ayrı `DevExpress.Win.Design` paketi kurulu bileşenlerin yerel paket dizininde bulundu. UI projesine eklenmedi. Geliştirme hakkı doğrulandıktan sonra önce tek bir küçük ekranı açarak tasarım yüzeyini, araç kutusunu, kaydetme ve yeniden açmayı ve çalışma zamanı görüntüsünü sınayın. Şu aşamada DevExpress denetimiyle tasarımcı testi tamamlanmadı. [Paket açıklaması](https://www.nuget.org/packages/DevExpress.Win/26.1.5) · [Deneme koşulları](../README.md#devexpress-ve-lisans)
 
-Mevcut menüyü, DPI kurallarını, DTO eşlemelerini ve arka planda servis çağrılarını koruyun. Önce menü ekranında `GridControl/GridView`, `TextEdit`, `LookUpEdit`, `SpinEdit`, `SimpleButton` ve `DXErrorProvider` ile liste, form ve doğrulama düzenini sınayın. Ardından diğer ekranlar bu düzeni paylaşabilir. Kontrol Panelinde uygun karşılıklar listeler için `GridControl`, satış çizgisi ve masa halkası için `ChartControl`, ürün çubukları için `RepositoryItemProgressBar`, yüzeyler için `PanelControl` ve gezinme gerekirse `AccordionControl` olur. Türkçe para, eksen, boş durum, odak ve seçili görünümü karşılaştırın.
+Mevcut menüyü, DPI kurallarını, DTO eşlemelerini ve arka planda servis çağrılarını koruyun. Lisanslı geçişte önce menü ekranında `GridControl/GridView`, `TextEdit`, `LookUpEdit`, `SpinEdit`, `SimpleButton` ve `DXErrorProvider` ile liste, form ve doğrulama düzenini sınayın. Ardından diğer ekranlar bu düzeni paylaşabilir. Kontrol Panelinde uygun karşılıklar listeler için `GridControl`, satış çizgisi ve masa halkası için `ChartControl`, ürün çubukları için `RepositoryItemProgressBar`, yüzeyler için `PanelControl` ve gezinme gerekirse `AccordionControl` olur. Türkçe para, eksen, boş durum, odak ve seçili görünümü karşılaştırın.
 
 | Sıra ve ekran | Veri, eylem ve doğrulama | Önerilen denetimler |
 | --- | --- | --- |

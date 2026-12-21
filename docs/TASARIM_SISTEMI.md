@@ -4,6 +4,10 @@
 
 ![Onaylı yerleşim](download.svg)
 
+## Giriş türü seçimi · Minimal Corporate Hospitality
+
+Giriş alanının zemini #202020, ikincil yüzeyleri #303030, kenarlıkları #484848 ve yardımcı metni #A3A3A3 rengindedir. Mevcut kırmızı servis amblemi sol üsttedir. Segoe UI kullanılır. Ekranın ortasında 396 mantıksal piksele kadar genişleyen bir grup vardır. Kırmızı yönetici düğmesi 54, eş boyutlu çalışan düğmeleri 48 mantıksal piksel yüksekliğindedir. Kaydol bir metin bağlantısıdır. Giriş durumu ekranları aynı düzeni paylaşır.
+
 ## Pencere ve ortak kurallar
 
 - `Theme` ve `Symbols` ortak renk, yazı ve simgeleri tanımlar. Segoe UI kullanın. Açıklamalar 13, gövde 15, bölüm başlığı 17 kalın, sayfa başlığı 32 kalın ve sayılar en çok 34 mantıksal pikseldir.
@@ -26,7 +30,7 @@
 
 `Yenile` veya F5 tek sorgu başlatır. Okuma bitince son güncelleme saati erişilebilir açıklamaya yazılır. Boş veri, bekleme ve hata ayrı gösterilir. Hata sonrasında eski tutarlar güncelmiş gibi sunulmaz. Teknik ayrıntılar `Trace` kanalına gider. Ödeme ve ciro hesapları formlara taşınmaz.
 
-Örneğin Menü Yönetimi onaylandığında arama kutusunu görünür bir etiketle `Feedback.Field("Ürün adı", search: true)` üzerinden oluşturun. `IProductService.List` sonucunu tabloya verin. Hatalı alanda `Feedback.ValidateField`, silmeden önce `Feedback.Confirm` kullanın. Başarıyı yalnızca servis doğruladıktan sonra bildirin. Yeni sayfayı tek kez oluşturun veya değiştirirken abonelik ve kaynaklarını kapatın. Diğer sözleşmeler [entegrasyon rehberindedir](UI_ENTEGRASYON_REHBERI.md).
+008A yönetim ekranında ana eylem sağ üstte, düzenleme, etkinlik ve silme seçili kayda bağlı olarak alttadır. `MenuPage` içinde sekmeler, görünür arama ipucu ve durum süzgeci bulunur. `TablePage` kartları metin, simge ve renkle doluluğu, kırmızı çerçeveyle seçimi gösterir. İletişim kutularında Kaydet ve Vazgeç aynı yerde kalır. İlgili servisler [entegrasyon rehberindedir](UI_ENTEGRASYON_REHBERI.md).
 
 ## İnceleme listesi
 
