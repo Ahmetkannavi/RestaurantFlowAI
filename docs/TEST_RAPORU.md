@@ -47,3 +47,14 @@ dotnet list RestaurantFlowAI.sln package --vulnerable --include-transitive --no-
 ```
 
 Test başına benzersiz dosya, açık yabancı anahtar denetimi ve kapalı bağlantı havuzu kullanılır. İkinci kalemde zorlanan hata ilk satırı ve sipariş başlığını birlikte geri alır. Geçiş sınaması ilk şemadaki ödenmiş bir hesabı son sürüme taşır. Tahmin için ödeme yolunu da geçici siparişlerle sınar. Üretim verisinde tahmin doğruluğu, grafik ekranlar ve yüksek yük bu sınamaların dışındadır.
+
+## 008A · Son doğrulama
+
+Debug ve Release derlemelerinde 0 hata, 0 uyarı. Her yapılandırmada aynı 25 xUnit testi geçti. Başarısız veya atlanan test yok. `DatabaseSmoke` başarılı, EF Core bekleyen model değişikliği bildirmedi. Etkin NuGet kaynaklarına göre doğrudan ve geçişli bağımlılıklarda bilinen açık raporlanmadı. Varsayılan UI çıktısında DevExpress ve veritabanı dosyası bulunmadı.
+
+`UiSmoke` ile `ManagementSmoke` 120 DPI ve 96 DPI benzetiminde geçti. Ek test, gerçek WinForms denetimlerini yalıtılmış SQLite ile çalıştırır. Kategori ve ürün ekleme, düzenleme, Türkçe arama, yinelenen ad, negatif fiyat, kuruş altı giriş, etkinlik ve süzgeçler denetlendi. Masa numarası, kapasite, dolu masa engelleri, ödeme sonrası uygunluk, ilişkili kayıtların silinme engelleri ve panele dönüşte sayıların yenilenmesi doğrulandı. Geçmişe bağlı silme reddi doğrudan servis düzeyinde de denendi.
+
+```powershell
+dotnet run --file tests/ManagementSmoke.cs
+dotnet run --file tests/ManagementSmoke.cs -- --96dpi
+```

@@ -40,6 +40,7 @@ public interface IOrderService
     void ChangeQuantity(int orderId, int itemId, int quantity);
     void Remove(int orderId, int itemId);
     void Cancel(int orderId);
+    void CancelConfirmed(OrderDto confirmed);
     OrderDto Get(int orderId);
     OrderDto? ActiveForTable(int tableId);
     IReadOnlyList<OrderDto> Active();

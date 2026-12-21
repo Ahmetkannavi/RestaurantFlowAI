@@ -44,3 +44,7 @@ Sırada lisans hakkı doğrulandıktan sonra Menü Yönetimi var. Yerel `DevExpr
 ## 007E · Görsel tasarım onaylandı
 
 [Onaylı SVG](download.svg) temelinde antrasit menü, kırmızı seçim, dört gösterge, satış çizgisi, masa halkası ve satış adedine orantılı ürün çubukları uygulandı. [Tasarım sistemi](TASARIM_SISTEMI.md) ve [sınama sonuçları](UI_TEST_RAPORU.md) güncellendi. Altı işlevsel ekran ve lisanslı DevExpress geçişi bekliyor.
+
+## 008A · Yönetim ekranları
+
+007E kontrol noktası `9045e4c` geliştirme dalına gönderildi. Menü ve Masa Yönetimi mevcut servislerle bütünleştirildi. Tasarım, şema ve sipariş kuralları korundu. [Yönetim sınamaları](UI_TEST_RAPORU.md) ve görsel onay sonrasında ayrı kayıtlar planlanıyor. 008B henüz başlatılmadı.

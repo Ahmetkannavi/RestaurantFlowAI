@@ -38,7 +38,8 @@ flowchart TD
 
 - Adlar kırpılır, Unicode normalleştirmesi yapılır ve 100 karakterle sınırlanır. Aynı kategoride yinelenen ürün adı kabul edilmez. Pasif kayıtlar da adlarını korur.
 - Ürün oluşturma ve tam güncelleme etkin kategori gerektirir. Kategorinin pasife alınması alt ürünlerin kendi etkinlik seçimini korur. Ürünü bulunan kategori, siparişte kullanılan ürün ve geçmişi bulunan masa silinemez.
-- Masa numarası benzersiz, numara ve kapasite pozitiftir. Dolu masa düzenlenemez, silinemez veya pasife alınamaz. Kapanıştan sonra yeniden numaralandırılabilir.
+- Masa numarası benzersiz, numara ve kapasite pozitiftir. Dolu masanın numarası ve kapasitesi değiştirilebilir. Sipariş masa kimliğine bağlı kalır ve açılışta kaydedilmiş masa numarası korunur. Açılış numarası eksik sipariş varsa yeniden numaralandırma engellenir.
+- Açık sipariş bulunan masa pasife alınamaz. Sipariş geçmişi bulunan masa silinemez. Masayı Boşalt, açık siparişin durumunu ve tutarını gösterir. Bekleyen veya hazırlanan sipariş açık onayla iptal edilir. Onaylanan durum ve kalemler yazma işlemi içinde yeniden karşılaştırılır. Kayıt ve kalemler geçmişte saklanır. Hazır siparişte ödeme alınana kadar masa dolu kalır.
 
 ## Günlük göstergeler
 

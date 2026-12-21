@@ -15,6 +15,12 @@
 - Tüm yeni ekranlarda [007E tasarım sistemini](docs/TASARIM_SISTEMI.md) ve sahibin onayladığı [download.svg](docs/download.svg) referansını izle. SVG'deki tutarlar ve kayıtlar yalnızca örnektir. Segoe UI, kalıcı #202020 yan menü, beyaz marka, altta slogan, beyaz simge ve metinli #B91C1C seçili öğe kullan. Ana zemin #F5F5F5, kartlar beyaz, kenarlıklar #E5E5E5, ikincil metin #737373 olmalıdır.
 - Dört kompakt göstergeyi, kırmızı ciro vurgusunu, kırmızı satış çizgisini, masa halkasını ve satış adedine orantılı ürün çubuklarını koru. Klavye odağını görünür tut. Durumları Türkçe metinle belirt.
 
+## Yönetim ekranları
+
+- 008A yönetim sayfalarında gerçek veritabanına yazılabilir. Sınamalarda geçici SQLite kullanan `RestaurantServices` örneğini `MainForm` kurucusuna ver. Kullanıcının dosyasında deneme kaydı oluşturma.
+- `ManagementPage`, `EditDialog`, `RecordGrid` ve `Feedback` bileşenlerini uygun yerlerde kullan. Doluluğu `TableDto.ActiveOrderId` üzerinden oku. Dolu masada numara ve kapasiteyi düzenlemeye izin ver. Siparişin açılış numarasını koru. Masayı Boşalt eyleminde mevcut siparişi doğrula ve izin verilen iptal için açık onay al. Hazır siparişte 008B ödeme bağlantısını bekle.
+- Arayüz değişikliklerinde `tests/UiSmoke.cs` ile `tests/ManagementSmoke.cs` sınamalarını birlikte çalıştır.
+
 ## Git ve doğrulama
 
 - Gizli bilgileri, parolaları veya API anahtarlarını asla Git geçmişine ekleme. Açık onay olmadan commit oluşturma veya uzak depoya gönderim yapma.

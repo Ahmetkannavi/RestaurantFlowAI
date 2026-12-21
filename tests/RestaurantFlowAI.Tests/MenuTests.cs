@@ -74,4 +74,63 @@ public sealed class MenuTests
         tables.Delete(id);
         Assert.Equal(3, tables.Available().Count);
     }
+
+    [Fact]
+    public void OccupiedTableKeepsOrderHistoryWhenRenumbered()
+    {
+        using var database = new TestDatabase();
+        var app = database.Services;
+        int id = app.Tables.Create(20, 4);
+        int historical = app.Orders.Open(id, new NewItem(1, 1));
+        app.Kitchen.Start(historical);
+        app.Kitchen.MarkReady(historical);
+        app.Payments.Pay(historical, RestaurantFlowAI.Domain.PaymentMethod.Cash);
+        int active = app.Orders.Open(id, new NewItem(1, 2));
+
+        app.Tables.Update(id, 21, 8);
+        Assert.Throws<BusinessException>(() => app.Tables.Update(id, 1, 10));
+        Assert.Throws<BusinessException>(() => app.Tables.Update(id, 21, 0));
+        Assert.Throws<BusinessException>(() => app.Tables.SetActive(id, false));
+        Assert.Throws<BusinessException>(() => app.Tables.Delete(id));
+
+        var table = Assert.Single(app.Tables.Occupied());
+        Assert.Equal(new TableDto(id, 21, 8, true, active), table);
+        Assert.Equal(20, app.Orders.Get(active).TableNumber);
+        Assert.Equal(150m, app.Orders.Get(active).Total);
+        Assert.Equal(20, app.Orders.Get(historical).TableNumber);
+        Assert.Equal(75m, app.Orders.Get(historical).Total);
+    }
+
+    [Fact]
+    public void ReleasingTableRequiresConfirmedOrderOrPayment()
+    {
+        using var database = new TestDatabase();
+        var app = database.Services;
+        int id = app.Tables.Create(20, 4);
+        int first = app.Orders.Open(id, new NewItem(1, 1));
+        var outdated = app.Orders.Get(first);
+        app.Orders.Add(first, 1, 1);
+        Assert.Throws<BusinessException>(() => app.Orders.CancelConfirmed(outdated));
+        Assert.Equal(first, Assert.Single(app.Tables.Occupied()).ActiveOrderId);
+
+        var confirmed = app.Orders.Get(first);
+        app.Orders.CancelConfirmed(confirmed);
+        var cancelled = app.Orders.Get(first);
+        Assert.Equal(RestaurantFlowAI.Domain.OrderStatus.Cancelled, cancelled.Status);
+        Assert.Equal(150m, cancelled.Total);
+        Assert.Equal(2, cancelled.Items.Sum(item => item.Quantity));
+        Assert.Null(cancelled.PaymentMethod);
+        Assert.Empty(app.Tables.Occupied());
+        Assert.Equal(0m, app.Dashboard.Get().Revenue);
+
+        int second = app.Orders.Open(id, new NewItem(1, 1));
+        app.Kitchen.Start(second);
+        app.Kitchen.MarkReady(second);
+        Assert.Throws<BusinessException>(() => app.Orders.CancelConfirmed(app.Orders.Get(second)));
+        Assert.Equal(second, Assert.Single(app.Tables.Occupied()).ActiveOrderId);
+        app.Payments.Pay(second, RestaurantFlowAI.Domain.PaymentMethod.Cash);
+        Assert.Empty(app.Tables.Occupied());
+        Assert.Equal(75m, app.Dashboard.Get().Revenue);
+        Assert.Throws<BusinessException>(() => app.Tables.Delete(id));
+    }
 }

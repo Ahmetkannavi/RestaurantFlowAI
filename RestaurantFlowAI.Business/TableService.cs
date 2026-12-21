@@ -37,7 +37,9 @@ internal sealed class TableService(RestaurantStore store) : ITableService
     public void Update(int id, int tableNumber, int capacity) => store.Write(db =>
     {
         var table = Find(db, id);
-        RequireVacant(db, id);
+        if (table.TableNumber != tableNumber && db.Orders.Any(order =>
+            order.RestaurantTableId == id && order.TableNumberAtOpening == null))
+            throw new BusinessException("Açılış masa numarası eksik olan siparişler nedeniyle masa numarası değiştirilemez.");
         Assign(db, table, tableNumber, capacity);
     });
 

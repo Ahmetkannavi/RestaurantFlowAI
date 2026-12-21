@@ -5,7 +5,7 @@ namespace RestaurantFlowAI.UI;
 internal enum Symbol
 {
     Panel, Menu, Table, Receipt, Kitchen, Card, Forecast, Serve, Refresh, Calendar,
-    Clock, Wallet, Complete, Active, Empty, Occupied, Average, Coffee, Warning, Back
+    Clock, Wallet, Complete, Active, Empty, Occupied, Average, Coffee, Warning, Back, Add, Edit, Delete, Power, Manager
 }
 
 internal static class Symbols
@@ -27,6 +27,11 @@ internal static class Symbols
 
         switch (symbol)
         {
+            case Symbol.Manager:
+                g.DrawEllipse(p, 8, 2, 8, 8);
+                g.DrawArc(p, 3, 13, 18, 16, 180, 180);
+                Line(9, 13, 12, 17); Line(15, 13, 12, 17); Line(12, 17, 12, 21);
+                break;
             case Symbol.Serve:
                 g.DrawArc(p, 3, 6, 18, 18, 180, 180);
                 Line(3, 15, 21, 15); Line(1, 19, 23, 19); Line(11, 3, 13, 3);
@@ -97,6 +102,20 @@ internal static class Symbols
                 break;
             case Symbol.Warning:
                 g.DrawEllipse(p, 3, 3, 18, 18); Line(12, 7, 12, 13); Line(12, 16, 12, 16.2f);
+                break;
+            case Symbol.Add:
+                Line(4, 12, 20, 12); Line(12, 4, 12, 20);
+                break;
+            case Symbol.Edit:
+                g.DrawLines(p, new Point[] { new(4, 16), new(17, 3), new(21, 7), new(8, 20), new(3, 21), new(4, 16) });
+                Line(14, 6, 18, 10);
+                break;
+            case Symbol.Delete:
+                Line(3, 6, 21, 6); Line(9, 3, 15, 3); Rect(6, 6, 12, 15);
+                Line(10, 10, 10, 17); Line(14, 10, 14, 17);
+                break;
+            case Symbol.Power:
+                g.DrawArc(p, 3, 3, 18, 18, -55, 290); Line(12, 2, 12, 11);
                 break;
             case Symbol.Back:
                 Line(3, 12, 21, 12); Line(3, 12, 10, 5); Line(3, 12, 10, 19);

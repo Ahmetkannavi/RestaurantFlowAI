@@ -15,7 +15,7 @@ flowchart LR
 - **Domain** sipariş, kalem, kategori, ürün ve masayı tanımlar. Durum geçişleri, fiyat kopyası ve kuruş sınırları burada korunur. EF Core başvurusu yoktur.
 - **Data** ilişkileri, kısıtları, parasal ve zamansal dönüşümleri, geçişleri ve SQLite konumunu yönetir.
 - **Business** servis arayüzlerini, DTO'ları, iş akışlarını, zaman dilimini, istatistikleri ve yerel tahmini sunar. `RestaurantServices` açık kurucu bağımlılıklarıyla servisleri birleştirir.
-- **UI** içinde `MainForm` bir `IDashboardService` alır. `RestaurantServices.CreateReadOnlyDashboard()` her okuma için `RestaurantDbContext.OpenReadOnly()` kullanır. Açılışta geçiş veya kayıt yazma yoktur. [Windows Forms önizlemesi](TASARIM_SISTEMI.md) lisans doğrulanana kadar koşullu DevExpress başvurusunu etkinleştirmez.
+- **UI** içinde `MainForm` bir `IDashboardService` alır. `RestaurantServices.CreateReadOnlyDashboard()` her okuma için `RestaurantDbContext.OpenReadOnly()` kullanır. Açılışta geçiş veya kayıt yazma yoktur. 008A ile `MainForm` ayrıca servis grubunu alır. Menü ve masa sayfalarında kullanıcı işlemleri yazabilir. Yalıtılmış testlerde panel de aynı geçici veritabanını okur. [Windows Forms önizlemesi](TASARIM_SISTEMI.md) lisans doğrulanana kadar koşullu DevExpress başvurusunu etkinleştirmez.
 - **Tests** aynı servisleri geçici SQLite dosyaları ve denetlenebilir saatle çalıştırır. `tests/DatabaseSmoke.cs` ayrıca bağımsız bir dosya tabanlı .NET uygulamasıdır.
 
 ## İşlem sınırı

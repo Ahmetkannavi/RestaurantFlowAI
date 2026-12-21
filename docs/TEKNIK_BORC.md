@@ -20,3 +20,10 @@ Tek işletme, tek Windows bilgisayarı ve eşzamanlı birkaç yerel işlem varsa
 - Model her çağrıda yeniden eğitilir. Gerçek veride hata karşılaştırması ve görsel ekran testleri sonraki aşamalardadır.
 
 `ponytail-debt` taramasında işaretli erteleme sayısı 0, yükseltme koşulu eksik işaret sayısı 0.
+
+## 008A · Açık konular
+
+- **Teslim engeli** — DevExpress.Win ve Win.Design 26.1.5 yerelde var. Lisans dosyasının bulunması geliştirme hakkını kanıtlamıyor. Geçerli hak ve Visual Studio tasarımcısı doğrulanana kadar koşullu başvuru kapalıdır.
+- **Orta** — Menü filtreleri yüklü listeyi tarar, her masa için bir denetim oluşturulur. Çok büyük salonlar ve uzun süreli bellek kullanımı ölçülmedi. Dışarıdan yapılan değişiklikler F5 veya sayfaya dönüşle yüklenir.
+- **Düşük** — Uzun adlar tabloda kısalabilir. Tam ad düzenleme penceresindedir. Dar pencere masa kartlarını dikey kaydırır. İkinci fiziksel monitör ve ekran okuyucu sınanmadı.
+- **008B bağımlılığı** — Hazır siparişin ödeme bağlantısı 008B aşamasında tamamlanacaktır. O zamana kadar Masayı Boşalt ödeme gerektiğini bildirir.

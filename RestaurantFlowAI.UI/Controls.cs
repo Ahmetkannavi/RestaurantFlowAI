@@ -44,12 +44,14 @@ internal sealed class ActionButton : Button
         var background = style switch
         {
             ActionStyle.Navigation => selected ? Accent : over || pressed ? DarkRule : Ink,
+            ActionStyle.Secondary when selected => Ink,
             ActionStyle.Primary => pressed || over ? Ink : Accent,
             _ => pressed || over ? Quiet : Paper
         };
         var foreground = style switch
         {
             ActionStyle.Navigation => selected || over ? Paper : Border,
+            ActionStyle.Secondary when selected => Paper,
             ActionStyle.Primary => Paper,
             ActionStyle.Destructive => Accent,
             _ => Ink
@@ -77,9 +79,9 @@ internal static class Feedback
         return error is BusinessException ? error.Message : "İşlem tamamlanamadı. Lütfen yeniden deneyin.";
     }
 
-    public static bool Confirm(IWin32Window owner, string question)
+    public static bool Confirm(IWin32Window owner, string question, string acceptText = "Onayla")
     {
-        var accept = new TaskDialogButton("Onayla");
+        var accept = new TaskDialogButton(acceptText);
         var cancel = new TaskDialogButton("Vazgeç");
         var page = new TaskDialogPage
         {
@@ -105,6 +107,8 @@ internal static class Feedback
 
 internal sealed class RecordGrid : DataGridView
 {
+    [System.ComponentModel.DefaultValue(false)]
+    public bool KeepSelection { get; init; }
     public const int RowSize = 26;
 
     public RecordGrid(string title, params (string Title, int Weight)[] columns)
@@ -170,7 +174,7 @@ internal sealed class RecordGrid : DataGridView
     protected override void OnLeave(EventArgs e)
     {
         base.OnLeave(e);
-        DefaultCellStyle.SelectionBackColor = Paper;
+        DefaultCellStyle.SelectionBackColor = KeepSelection ? Color.MistyRose : Paper;
         DefaultCellStyle.SelectionForeColor = Ink;
     }
 }

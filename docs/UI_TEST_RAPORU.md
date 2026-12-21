@@ -82,3 +82,22 @@ Gerçek JPEG görüntüleri `artifacts/007C/preview/` içinde. Boş panel, dolu 
 - %125 ölçekte 1366×768 pencerede kesilen masa etiketi ve beşinci satır düzeltildi. ₺960.022.785,00 ile tekrar denendi. Alt+4 ile Sipariş Yönetimi yer tutucusu ve klavye odağı sınandı. Satır seçiminin durum rengini gizlemesi düzeltildi.
 - Debug ve Release derlemeleri hatasız ve uyarısız tamamlandı. İkisinde de 25 test geçti, başarısız ve atlanan yok. Geçici SQLite ve 120 DPI ile 96 DPI benzetimindeki arayüz sınamaları geçti. EF Core bekleyen model değişikliği bulmadı.
 - Asıl dosyanın SHA-256 değeri değişmedi. Bütünlük sonucu `ok`, yabancı anahtar ihlali yok. Üç geçiş ve yedi tetikleyici kaynakla eşleşti. Görüntüler yerel `artifacts/007E/preview/` klasöründe.
+
+## 008A · Yönetim ekranları
+
+Gerçek pencere önce asgari ve 1366×768 boyutlarında, ardından normal ve büyütülmüş olarak incelendi. Fiziksel ekran 1920×1080, %125 ölçekliydi. 96 DPI ayrıca benzetimle otomatik sınandı. Kaydedilen görüntü boyutları ölçek ve pencere çerçevesi nedeniyle dış ölçüden farklıdır.
+
+- 5 kategori, 21 ürün, 12 masa, 5 açık sipariş ve 102 ödemeyle geçici veritabanı kullanıldı. Uzun Türkçe ad, ₺1.234.567,89 fiyat, kategori seçimi, arama, sonuçsuz liste, düzenleme, onay ve alan hatası görüldü.
+- Kullanılmayan bir ürün silindi. Siparişte kullanılan Ayran için silme reddedildi. Tatlılar pasife alınıp yeniden etkinleştirildi. Masa 6 pasife alınınca Alt+1 ile panelde 5 boş, 5 dolu masa görüldü.
+- İlk tur sonrası iletişim kutusunun ölçeklendirmesi, seçili kaydın bildirimi ve dolu masa açıklaması iyileştirildi. Son turda kırmızı satır işareti ve 1366×768 boyutunda 12 kartın birlikte sığması doğrulandı.
+- Kaydetme ve geçersiz girişlerin ayrıntılı sınaması gerçek formları açan [yönetim sınamasında](TEST_RAPORU.md) yapıldı. Masaüstü aracı iletişim kutularında metin girişi için güvenilir sonuç vermedi. Yerel görüntüler `artifacts/008A/preview/` altında.
+
+Başlangıç ve bitişte gerçek dosyanın SHA-256 değeri ve son yazma zamanı eşleşti. Veritabanı bütünlüğü `ok`, yabancı anahtar ihlali yok. Üç geçiş, dört benzersiz indeks, dört yabancı anahtar ve yedi tetikleyici korundu.
+
+### Dolu masa kapasitesi
+
+1366×768 gösterim penceresinde dolu masa seçildi, Düzenle açıldı ve Kaydet ile listeye dönüldü. Sil ve Pasife Al kapalıydı. Siparişi Görüntüle düğmesi 008B açıklamasıyla görünür ve devre dışıydı. Sayısal giriş masaüstü aracından iletişim kutusuna ulaşmadı. Ayrı WinForms sınaması kapasiteyi 8’den 9’a değiştirip veritabanından tekrar okur. Masa numarasının salt okunur, kapasitenin ilk odak ve açık sipariş bağlantısının aynı olduğunu denetler.
+
+### Dolu masayı düzenleme ve boşaltma
+
+Son 008A güncellemesinde dolu masanın numarası ve kapasitesi aynı formda düzenlenir. WinForms sınaması yeni değerleri kaydeder ve açık siparişin açılış numarasını doğrular. Geçici SQLite gösteriminde iptalden vazgeçildiğinde masa dolu kaldı. Bekleyen #103 numaralı sipariş için ₺910,00 tutar gösterildi. Açık iptal onayı sonrası dolu masa sayısı 5’ten 4’e, boş masa sayısı 6’dan 7’ye değişti. Pano #103 kaydını İptal edildi olarak gösterdi ve ciro ₺22.785,00 olarak kaldı. Hazır #107 numaralı sipariş için 008B ödeme bildirimi görüldü ve masa dolu kaldı.

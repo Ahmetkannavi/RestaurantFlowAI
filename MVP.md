@@ -4,7 +4,7 @@
 
 ## Mevcut durum
 
-Dört üretim projesi, SQLite ve EF Core geçişleri, iş servisleri, yerel ML.NET tahmini ve otomatik testler hazır. Siparişten ödeme ve masa boşaltmaya kadar akış servisler üzerinden sınandı. DevExpress WinForms deneme kurulumu ve çalışma zamanı uyumluluğu doğrulandı. Windows Forms önizlemesinde [Kontrol Paneli](docs/UI_TEST_RAPORU.md) gerçek kayıtları salt okunur gösterir. Diğer altı ekranın içeriği, uçtan uca görsel akış ve lisanslı DevExpress denetimleri bekliyor.
+Dört üretim projesi, SQLite ve EF Core geçişleri, iş servisleri, yerel ML.NET tahmini ve otomatik testler hazır. Siparişten ödeme ve masa boşaltmaya kadar akış servisler üzerinden sınandı. DevExpress WinForms deneme kurulumu ve çalışma zamanı uyumluluğu doğrulandı. Windows Forms önizlemesinde [Kontrol Paneli](docs/UI_TEST_RAPORU.md) gerçek kayıtları salt okunur gösterir. Menü ve Masa Yönetimi ekranları servisler üzerinden kayıt ekler, günceller, etkinlik durumunu değiştirir ve izin verilen kayıtları siler. Sipariş, mutfak, ödeme ve yapay zeka ekranları, uçtan uca görsel akış ve lisanslı DevExpress denetimleri bekliyor.
 
 ## Teknoloji yığını
 

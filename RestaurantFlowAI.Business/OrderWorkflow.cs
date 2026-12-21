@@ -49,6 +49,18 @@ internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
     public void Cancel(int orderId) =>
         store.Write(db => Find(db, orderId).Cancel(clock.GetUtcNow().UtcDateTime));
 
+    public void CancelConfirmed(OrderDto confirmed) => store.Write(db =>
+    {
+        var order = WithDetails(db.Orders).SingleOrDefault(row => row.Id == confirmed.Id)
+            ?? throw new BusinessException("Sipariş bulunamadı.");
+        var current = Describe(order);
+        if (current.TableId != confirmed.TableId || current.Status != confirmed.Status
+            || !current.Items.SequenceEqual(confirmed.Items))
+            throw new BusinessException("Sipariş değişti. İptal etmeden önce güncel hesabı inceleyin.");
+
+        order.Cancel(clock.GetUtcNow().UtcDateTime);
+    });
+
     public void Start(int orderId) => store.Write(db => Find(db, orderId).StartPreparation());
 
     public void MarkReady(int orderId) => store.Write(db => Find(db, orderId).MarkReady());
