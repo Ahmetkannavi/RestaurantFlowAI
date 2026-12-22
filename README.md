@@ -10,7 +10,7 @@ Menü ve masa yönetimi, sipariş, mutfak, yerel ödeme kaydı ve kontrol paneli
 
 **Veri güvenliği** — Normal çalıştırmada yönetim ekranları yerel veritabanına yazar. Önce kurulum geçişlerini tamamlayın. Denemelerde aşağıdaki geçici veritabanı sınamalarını kullanın.
 
-- Menüde Ürünler ve Kategoriler arasında geçin. Adla arayın, duruma veya kategoriye göre süzün. Satırı seçerek düzenleyin, pasife alın, etkinleştirin veya silin. Fiyatı örneğin 49,95 biçiminde girin.
+- Menüde Ürünler ve Kategoriler arasında geçin. Ürün listesinin üzerindeki Tümü ve veritabanından gelen kategori düğmeleriyle bölümler arasında geçin. Seçili kategori kırmızı görünür. Adla arama ve durum filtresi seçilen kategoriyle birlikte çalışır. Satırı seçerek düzenleyin, pasife alın, etkinleştirin veya silin. Fiyatı örneğin 49,95 biçiminde girin.
 - Masalarda durum süzgecini kullanıp bir kart seçin. Dolu masada Düzenle ile numara ve kapasiteyi güncelleyebilirsiniz. Siparişin açılış numarası saklanır. Masayı Boşalt, bekleyen veya hazırlanan sipariş için tutarı göstererek iptal onayı ister. Hazır siparişin hesabı ödeme ekranında önceden seçilir. Geçerli ödeme masayı otomatik boşaltır. Dolu masada silme ve pasife alma kapalıdır. Sipariş geçmişi olan kayıtları silmek yerine pasife alabilirsiniz.
 
 ## Yerel rol hesapları

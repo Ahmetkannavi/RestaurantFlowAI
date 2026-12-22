@@ -17,6 +17,11 @@ internal sealed class MenuPage : ManagementPage
     private readonly TextBox search = Feedback.Field("Ürün ara", true);
     private readonly ComboBox filter = Choice("CategoryFilter", "Kategori");
     private readonly ComboBox status = Choice("Status", "Durum", "Tüm durumlar", "Aktif", "Pasif");
+    private readonly FlowLayoutPanel categoryNavigation = new()
+    {
+        Name = "CategoryNavigation", AccessibleName = "Ürün kategorileri", AutoScroll = true,
+        WrapContents = false, TabIndex = 3, BackColor = Paper
+    };
     private readonly RecordGrid productGrid = new("Ürünler", ("Ürün Adı", 36), ("Kategori", 24), ("Durum", 19), ("Fiyat", 21)) { KeepSelection = true };
     private readonly RecordGrid categoryGrid = new("Kategoriler", ("Kategori Adı", 65), ("Durum", 35)) { KeepSelection = true };
 #if DEVEXPRESS
@@ -55,7 +60,7 @@ internal sealed class MenuPage : ManagementPage
         status.TabIndex = 4;
         AddButton.TabIndex = 5;
         productGrid.TabIndex = categoryGrid.TabIndex = 6;
-        Controls.AddRange([productTab, categoryTab, search, filter, status, empty]);
+        Controls.AddRange([productTab, categoryTab, search, filter, status, categoryNavigation, empty]);
 #if !DEVEXPRESS
         Controls.AddRange([productGrid, categoryGrid]);
 #endif
@@ -124,6 +129,7 @@ internal sealed class MenuPage : ManagementPage
         productGrid.Visible = filter.Visible = !categoryMode;
         categoryGrid.Visible = categoryMode;
 #endif
+        categoryNavigation.Visible = !categoryMode;
         search.PlaceholderText = search.AccessibleName = categoryMode ? "Kategori ara" : "Ürün ara";
         AddButton.Text = categoryMode ? "Yeni Kategori" : "Yeni Ürün";
         search.Clear();
@@ -144,8 +150,48 @@ internal sealed class MenuPage : ManagementPage
         filter.Items.Add(new CategoryDto(0, "Tüm kategoriler", true));
         foreach (var group in groups) filter.Items.Add(group);
         filter.SelectedItem = groups.FirstOrDefault(g => g.Id == old) ?? filter.Items[0];
+        BuildCategoryNavigation();
         binding = false;
         Filter();
+    }
+
+    private void BuildCategoryNavigation()
+    {
+        categoryNavigation.SuspendLayout();
+        foreach (var control in categoryNavigation.Controls.Cast<Control>().ToArray()) control.Dispose();
+        foreach (CategoryDto category in filter.Items)
+        {
+            var button = new RadioButton
+            {
+                Name = $"CategoryChoice{category.Id}", Tag = category.Id,
+                Text = category.Id == 0 ? "Tümü" : category.Name,
+                Appearance = Appearance.Button, FlatStyle = FlatStyle.Flat,
+                Font = FieldFont, TextAlign = ContentAlignment.MiddleCenter,
+                UseMnemonic = false, Cursor = Cursors.Hand,
+                Height = this.Px(44), Margin = new Padding(0, 0, this.Px(8), 0),
+                Width = Math.Max(this.Px(84), TextRenderer.MeasureText(category.Name, FieldFont).Width + this.Px(28)),
+                AccessibleName = category.Id == 0 ? "Tüm ürünler" : category.Name
+            };
+            button.FlatAppearance.BorderColor = Border;
+            button.CheckedChanged += (_, _) =>
+            {
+                if (!binding && button.Checked) filter.SelectedItem = category;
+            };
+            categoryNavigation.Controls.Add(button);
+        }
+        categoryNavigation.ResumeLayout();
+    }
+
+    private void UpdateCategoryNavigation(int categoryId)
+    {
+        foreach (RadioButton button in categoryNavigation.Controls)
+        {
+            button.Checked = (int)button.Tag! == categoryId;
+            button.BackColor = button.Checked ? Accent : Paper;
+            button.ForeColor = button.Checked ? Paper : Ink;
+            button.FlatAppearance.CheckedBackColor = Accent;
+            button.AccessibleDescription = button.Checked ? "Seçili kategori" : "Kategoriye göre süz";
+        }
     }
 
     private void Filter()
@@ -158,6 +204,7 @@ internal sealed class MenuPage : ManagementPage
                 (status.SelectedIndex == 0 || active == (status.SelectedIndex == 1)) &&
                 Turkish.CompareInfo.IndexOf(name, search.Text.Trim(), CompareOptions.IgnoreCase) >= 0;
             int id = (filter.SelectedItem as CategoryDto)?.Id ?? 0;
+            UpdateCategoryNavigation(id);
 #if DEVEXPRESS
             var selectedView = categoryMode ? categoryDevView : productDevView;
 #else
@@ -387,11 +434,14 @@ internal sealed class MenuPage : ManagementPage
         status.SetBounds(Width - P(172), P(72), P(156), P(32));
         filter.SetBounds(status.Left - P(232), P(72), P(220), P(32));
         search.SetBounds(P(16), P(72), (categoryMode ? status.Left : filter.Left) - P(28), P(32));
+        categoryNavigation.SetBounds(P(16), P(116), Width - P(32), P(64));
+        int gridTop = categoryMode ? P(116) : P(184);
+        var gridBounds = new Rectangle(P(16), gridTop, Width - P(32), Math.Max(0, Height - gridTop - P(76)));
 #if DEVEXPRESS
-        productDevGrid.Bounds = categoryDevGrid.Bounds = new Rectangle(P(16), P(116), Width - P(32), Height - P(192));
+        productDevGrid.Bounds = categoryDevGrid.Bounds = gridBounds;
 #else
-        productGrid.Bounds = categoryGrid.Bounds = new Rectangle(P(16), P(116), Width - P(32), Height - P(192));
+        productGrid.Bounds = categoryGrid.Bounds = gridBounds;
 #endif
-        empty.SetBounds(P(24), P(160), Width - P(48), Height - P(248));
+        empty.SetBounds(P(24), gridTop + P(44), Width - P(48), Math.Max(0, gridBounds.Height - P(56)));
     }
 }
