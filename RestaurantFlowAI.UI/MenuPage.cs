@@ -1,6 +1,10 @@
 using System.Globalization;
 using RestaurantFlowAI.Business;
 using static RestaurantFlowAI.UI.Theme;
+#if DEVEXPRESS
+using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Views.Grid;
+#endif
 
 namespace RestaurantFlowAI.UI;
 
@@ -15,13 +19,29 @@ internal sealed class MenuPage : ManagementPage
     private readonly ComboBox status = Choice("Status", "Durum", "Tüm durumlar", "Aktif", "Pasif");
     private readonly RecordGrid productGrid = new("Ürünler", ("Ürün Adı", 36), ("Kategori", 24), ("Durum", 19), ("Fiyat", 21)) { KeepSelection = true };
     private readonly RecordGrid categoryGrid = new("Kategoriler", ("Kategori Adı", 65), ("Durum", 35)) { KeepSelection = true };
+#if DEVEXPRESS
+    private readonly GridControl productDevGrid = new() { Name = "ProductGrid", AccessibleName = "Ürünler" };
+    private readonly GridView productDevView = new();
+    private readonly GridControl categoryDevGrid = new() { Name = "CategoryGrid", AccessibleName = "Kategoriler" };
+    private readonly GridView categoryDevView = new();
+#endif
     private readonly Label empty = new() { Text = "Kayıt bulunamadı.", TextAlign = ContentAlignment.MiddleCenter, Font = FieldFont };
     private IReadOnlyList<CategoryDto> groups = [];
     private IReadOnlyList<ProductDto> items = [];
     private bool categoryMode, binding;
     private int? preferredId;
     private RecordGrid Grid => categoryMode ? categoryGrid : productGrid;
-    private object? Selected => Grid.CurrentRow?.Tag;
+    private object? Selected
+    {
+        get
+        {
+#if DEVEXPRESS
+            return (categoryMode ? categoryDevView : productDevView).GetFocusedRow();
+#else
+            return Grid.CurrentRow?.Tag;
+#endif
+        }
+    }
 
     public MenuPage(ICategoryService categories, IProductService products) : base("MenuPage", "Menü Yönetimi")
     {
@@ -36,6 +56,13 @@ internal sealed class MenuPage : ManagementPage
         AddButton.TabIndex = 5;
         productGrid.TabIndex = categoryGrid.TabIndex = 6;
         Controls.AddRange([productTab, categoryTab, search, filter, status, productGrid, categoryGrid, empty]);
+#if DEVEXPRESS
+        productDevGrid.MainView = productDevView;
+        categoryDevGrid.MainView = categoryDevView;
+        ConfigureDevGrid(productDevGrid, productDevView);
+        ConfigureDevGrid(categoryDevGrid, categoryDevView);
+        Controls.AddRange([productDevGrid, categoryDevGrid]);
+#endif
         empty.BringToFront();
         foreach (var grid in new[] { productGrid, categoryGrid })
         {
@@ -56,6 +83,19 @@ internal sealed class MenuPage : ManagementPage
                 EditButton.PerformClick();
             };
         }
+#if DEVEXPRESS
+        foreach (var view in new[] { productDevView, categoryDevView })
+        {
+            view.FocusedRowChanged += (_, _) => UpdateSelection();
+            view.DoubleClick += (_, _) => EditButton.PerformClick();
+            view.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.Handled = true;
+                EditButton.PerformClick();
+            };
+        }
+#endif
         productTab.Click += (_, _) => Switch(false);
         categoryTab.Click += (_, _) => Switch(true);
         search.TextChanged += (_, _) => Filter();
@@ -76,6 +116,10 @@ internal sealed class MenuPage : ManagementPage
         categoryTab.SelectPage(categoryMode);
         productGrid.Visible = filter.Visible = !categoryMode;
         categoryGrid.Visible = categoryMode;
+#if DEVEXPRESS
+        productDevGrid.Visible = filter.Visible = !categoryMode;
+        categoryDevGrid.Visible = categoryMode;
+#endif
         search.PlaceholderText = search.AccessibleName = categoryMode ? "Kategori ara" : "Ürün ara";
         AddButton.Text = categoryMode ? "Yeni Kategori" : "Yeni Ürün";
         search.Clear();
@@ -110,27 +154,58 @@ internal sealed class MenuPage : ManagementPage
                 (status.SelectedIndex == 0 || active == (status.SelectedIndex == 1)) &&
                 Turkish.CompareInfo.IndexOf(name, search.Text.Trim(), CompareOptions.IgnoreCase) >= 0;
             int id = (filter.SelectedItem as CategoryDto)?.Id ?? 0;
+#if DEVEXPRESS
+            var selectedView = categoryMode ? categoryDevView : productDevView;
+#else
             Grid.Rows.Clear();
             Grid.RowTemplate.Height = this.Px(40);
             Grid.ColumnHeadersHeight = this.Px(36);
+#endif
             if (categoryMode)
             {
                 foreach (var group in groups.Where(g => Match(g.Name, g.IsActive)))
+#if DEVEXPRESS
+                    _ = group;
+#else
                     AddRow(group, group.IsActive, group.Name, group.IsActive ? "Aktif" : "Pasif");
+#endif
             }
             else
             {
                 foreach (var item in items.Where(p => (id == 0 || p.CategoryId == id) && Match(p.Name, p.IsActive)))
+#if DEVEXPRESS
+                    _ = item;
+#else
                     AddRow(item, item.CanOrder, item.Name, item.CategoryName,
                         !item.IsActive ? "Pasif" : !item.CategoryActive ? "Kategori pasif" : "Aktif", Money(item.Price));
+#endif
             }
+#if DEVEXPRESS
+            var categoryRows = groups.Where(g => Match(g.Name, g.IsActive)).ToList();
+            var productRows = items.Where(p => (id == 0 || p.CategoryId == id) && Match(p.Name, p.IsActive)).ToList();
+            selectedView.GridControl!.DataSource = categoryMode ? categoryRows : productRows;
+            ConfigureColumns(categoryMode ? categoryDevView : productDevView, categoryMode);
+#endif
             Summary.Text = $"{Grid.RowCount} kayıt";
-            empty.Visible = Grid.RowCount == 0;
-            if (Grid.RowCount > 0)
+            int rowCount =
+#if DEVEXPRESS
+                selectedView.DataRowCount;
+#else
+                Grid.RowCount;
+#endif
+            Summary.Text = $"{rowCount} kayıt";
+            empty.Visible = rowCount == 0;
+            if (rowCount > 0)
             {
+#if DEVEXPRESS
+                int row = Enumerable.Range(0, selectedView.DataRowCount)
+                    .FirstOrDefault(i => IdOf(selectedView.GetRow(i)) == preferredId, 0);
+                selectedView.FocusedRowHandle = row;
+#else
                 var row = Grid.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => IdOf(r.Tag) == preferredId) ?? Grid.Rows[0];
                 Grid.CurrentCell = row.Cells[0];
                 row.Selected = true;
+#endif
             }
         }
         finally { binding = false; }
@@ -144,12 +219,79 @@ internal sealed class MenuPage : ManagementPage
         row.Cells[categoryMode ? 1 : 2].Style.ForeColor = active ? Color.FromArgb(19, 105, 74) : SoftInk;
     }
 
+#if DEVEXPRESS
+    private static void ConfigureDevGrid(GridControl control, GridView view)
+    {
+        control.Dock = DockStyle.Fill;
+        control.LookAndFeel.UseDefaultLookAndFeel = false;
+        control.LookAndFeel.SkinName = "Basic";
+        view.OptionsBehavior.Editable = false;
+        view.OptionsSelection.MultiSelect = false;
+        view.OptionsSelection.EnableAppearanceFocusedCell = false;
+        view.OptionsView.ShowGroupPanel = false;
+        view.OptionsView.ShowIndicator = false;
+        view.OptionsView.RowAutoHeight = false;
+        view.RowHeight = 40;
+        view.Appearance.HeaderPanel.Font = GridHeading;
+        view.Appearance.HeaderPanel.BackColor = Quiet;
+        view.Appearance.HeaderPanel.ForeColor = SoftInk;
+        view.Appearance.Row.Font = FieldFont;
+        view.Appearance.Row.ForeColor = Ink;
+        view.Appearance.FocusedRow.BackColor = Color.MistyRose;
+        view.Appearance.FocusedRow.ForeColor = Ink;
+    }
+
+    private static void ConfigureColumns(GridView view, bool categories)
+    {
+        view.PopulateColumns();
+        foreach (DevExpress.XtraGrid.Columns.GridColumn column in view.Columns) column.Visible = false;
+        view.CustomColumnDisplayText += (_, e) =>
+        {
+            if (e.Value == null) return;
+            if (categories && e.Column.FieldName == nameof(CategoryDto.IsActive))
+                e.DisplayText = (bool)e.Value ? "Aktif" : "Pasif";
+            if (!categories && e.Column.FieldName == nameof(ProductDto.IsActive))
+                e.DisplayText = e.ListSourceRowIndex >= 0 && view.GetRow(e.ListSourceRowIndex) is ProductDto product
+                    ? product.IsActive ? product.CategoryActive ? "Aktif" : "Kategori pasif" : "Pasif"
+                    : e.DisplayText;
+            if (!categories && e.Column.FieldName == nameof(ProductDto.Price))
+                e.DisplayText = Money((decimal)e.Value);
+        };
+        if (categories)
+        {
+            SetColumn(view, "Name", "Kategori Adı", 65);
+            SetColumn(view, "IsActive", "Durum", 35);
+        }
+        else
+        {
+            SetColumn(view, "Name", "Ürün Adı", 30);
+            SetColumn(view, "CategoryName", "Kategori", 22);
+            SetColumn(view, "IsActive", "Durum", 20);
+            SetColumn(view, "Price", "Fiyat", 28, true);
+        }
+    }
+
+    private static void SetColumn(GridView view, string field, string caption, int width, bool right = false)
+    {
+        var column = view.Columns[field];
+        if (column == null) return;
+        column.Visible = true;
+        column.Caption = caption;
+        column.VisibleIndex = view.VisibleColumns.Count;
+        column.Width = width;
+        if (right) column.AppearanceCell.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+    }
+#endif
+
     private static int? IdOf(object? item) => item switch { CategoryDto c => c.Id, ProductDto p => p.Id, _ => null };
 
     private void UpdateSelection()
     {
         if (binding) return;
         Grid.Invalidate();
+#if DEVEXPRESS
+        (categoryMode ? categoryDevView : productDevView).Invalidate();
+#endif
         preferredId = IdOf(Selected);
         DescribeSelection(Selected switch
         {
@@ -232,7 +374,11 @@ internal sealed class MenuPage : ManagementPage
         status.SetBounds(Width - P(172), P(72), P(156), P(32));
         filter.SetBounds(status.Left - P(232), P(72), P(220), P(32));
         search.SetBounds(P(16), P(72), (categoryMode ? status.Left : filter.Left) - P(28), P(32));
+#if DEVEXPRESS
+        productDevGrid.Bounds = categoryDevGrid.Bounds = new Rectangle(P(16), P(116), Width - P(32), Height - P(192));
+#else
         productGrid.Bounds = categoryGrid.Bounds = new Rectangle(P(16), P(116), Width - P(32), Height - P(192));
+#endif
         empty.SetBounds(P(24), P(160), Width - P(48), Height - P(248));
     }
 }

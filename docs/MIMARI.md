@@ -15,7 +15,7 @@ flowchart LR
 - **Domain** sipariş, kalem, kategori, ürün ve masayı tanımlar. Durum geçişleri, fiyat kopyası ve kuruş sınırları burada korunur. EF Core başvurusu yoktur.
 - **Data** ilişkileri, kısıtları, parasal ve zamansal dönüşümleri, geçişleri ve SQLite konumunu yönetir.
 - **Business** servis arayüzlerini, DTO'ları, iş akışlarını, zaman dilimini, istatistikleri ve yerel tahmini sunar. `RestaurantServices` açık kurucu bağımlılıklarıyla servisleri birleştirir.
-- **UI** içinde rol seçimi `RoleAccounts` üzerinden `RestaurantSession` alır. `MainForm` oturuma bağlı servisleri kullanır. Yetkiler her operasyon girişinde denetlenir. Kapatılan oturumdan alınmış servisler de işlem yapamaz. Açılışta geçiş uygulanmaz. Koşullu DevExpress başvurusu lisans doğrulanana kadar kapalıdır.
+- **UI** içinde rol seçimi `RoleAccounts` üzerinden `RestaurantSession` alır. `MainForm` oturuma bağlı servisleri kullanır. Yetkiler her operasyon girişinde denetlenir. Kapatılan oturumdan alınmış servisler de işlem yapamaz. Release yapılandırmasında Menü Yönetimi koşullu DevExpress GridControl/GridView başvurusu ile çalışır. Debug önizlemesi standart Windows Forms yolunu kullanır.
 - **Tests** aynı servisleri geçici SQLite dosyaları ve denetlenebilir saatle çalıştırır. `tests/DatabaseSmoke.cs` ayrıca bağımsız bir dosya tabanlı .NET uygulamasıdır.
 
 ## İşlem sınırı

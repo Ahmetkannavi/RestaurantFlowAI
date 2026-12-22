@@ -12,7 +12,7 @@
 | xUnit | Her iki yapılandırmada aynı 25 test geçti. Atlanan veya başarısız test yok. |
 | `tests/DatabaseSmoke.cs` | Geçişler, kalıcılık, tanıtım verisi, kuruş hesabı ve kısıtlar geçti. EF Core bekleyen model değişikliği bildirmedi. |
 | `tests/UiSmoke.cs` | Boş veritabanı, altı geçici sayfa, çift yenileme, okuma sırasında sayfa geçişi, listeler, iş ve teknik hata ayrımı, yeniden deneme, yerleşim ve kapanış geçti. |
-| Çıktı taraması | Varsayılan Debug ve Release dizinlerinde DevExpress dosyası, lisans veya veritabanı yok. |
+| Çıktı taraması | Debug önizlemesinde DevExpress dosyası yok. DevExpress etkin Release çıktısı yerel değerlendirme DLL’lerini içerir ve dağıtım için kullanılmaz. |
 
 Arayüz denetimi geçici SQLite dosyasında gerçek servislerle bir ödeme ve açık sipariş oluşturur. 3 × 19,95 TL için ciro 59,85 TL, etkin sipariş sayısı 1 olarak doğrulandı. Bu test dosyası kapanışta silinir. Özel sınamalar 25 xUnit örneğinden ayrıdır.
 
@@ -70,7 +70,7 @@ Görüntüler yerel `artifacts/007B/preview/` klasöründedir. `01-kontrol-panel
 
 Yalıtılmış gösterim mevcut servislerle beş kategori, yirmi ürün, on iki masa, beş etkin sipariş ve yedi günlük nakit ve kart tahsilatı oluşturdu. Panel yedi boş, beş dolu masa ve test gününde 18 ödeme için ₺22.785,00 ciro gösterdi. Günlük seri sırasıyla 10.880, 19.140, 16.860, 19.740, 20.450, 37.100 ve 22.785 TL idi. Bekliyor, Hazırlanıyor, Hazır ve ayrı uç değer senaryosunda Ödendi satırları görüntülendi. Uç değer sınamasında günlük ₺960.022.785,00 ve ödeme satırında ₺960.000.000,00 okundu. Geçici veritabanı dosyaları kapanışta silindi.
 
-İlk görsel geçişte dar listelerde iç kaydırma ve odaksız tablolarda koyu satır vurgusu görüldü. Listeler içerik boyutuna göre yerleştirildi ve satır vurgusu tablo odağına bağlandı. Son görüntülerde iki listenin beşer satırına dış kaydırmayla erişildi. Uzun Türkçe kart etiketleri ve uç tutar alt boyutta incelendi. NuGet paket koşulu MSBuild ile değerlendirildi. DevExpress tasarım paketi yerelde mevcut, canlı tasarımcı doğrulaması bekliyor.
+İlk görsel geçişte dar listelerde iç kaydırma ve odaksız tablolarda koyu satır vurgusu görüldü. Listeler içerik boyutuna göre yerleştirildi ve satır vurgusu tablo odağına bağlandı. Son görüntülerde iki listenin beşer satırına dış kaydırmayla erişildi. Uzun Türkçe kart etiketleri ve uç tutar alt boyutta incelendi. NuGet paket koşulu MSBuild ile değerlendirildi. Menü Yönetimi Release çalıştırmasında DevExpress grid veri, seçim ve düzenleme akışı doğrulandı. DevExpress tasarım paketi yerelde mevcut, canlı tasarımcı doğrulaması bekliyor.
 
 Gerçek JPEG görüntüleri `artifacts/007C/preview/` içinde. Boş panel, dolu panel, 1366×768 pencere, asgari boyutta uç tutar, klavye odağı ve uç tutarlı listeler kaydedildi. Ekran okuyucu, monitörler arası DPI geçişi ve uzun süreli yük sınaması bu turda yapılmadı.
 

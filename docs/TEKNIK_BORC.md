@@ -23,7 +23,7 @@ Tek işletme, tek Windows bilgisayarı ve eşzamanlı birkaç yerel işlem varsa
 
 ## 008A · Açık konular
 
-- **Teslim engeli** — DevExpress.Win ve Win.Design 26.1.5 yerelde var. Lisans dosyasının bulunması geliştirme hakkını kanıtlamıyor. Geçerli hak ve Visual Studio tasarımcısı doğrulanana kadar koşullu başvuru kapalıdır.
+- **Teslim sınırlaması** — DevExpress.Win, DevExpress.Win.Grid ve Win.Design 26.1.5 yerelde var. Menü Yönetimi Release derlemesinde gerçek GridControl/GridView kullanır. Değerlendirme lisansı yeniden dağıtıma izin vermiyor ve geçerli ticari veya akademik teslim hakkı ayrıca doğrulanmalı.
 - **Orta** — Menü filtreleri yüklü listeyi tarar, her masa için bir denetim oluşturulur. Çok büyük salonlar ve uzun süreli bellek kullanımı ölçülmedi. Dışarıdan yapılan değişiklikler F5 veya sayfaya dönüşle yüklenir.
 - **Düşük** — Uzun adlar tabloda kısalabilir. Tam ad düzenleme penceresindedir. Dar pencere masa kartlarını dikey kaydırır. İkinci fiziksel monitör ve ekran okuyucu sınanmadı.
 - **Ticari kapsam** — Kişi bazında hesaplar, çalışan kaydı, yönetici onayı ve işlem sahipliği ertelendi. Yerel rol hesapları Windows profilinin dosya erişimine dayanır.

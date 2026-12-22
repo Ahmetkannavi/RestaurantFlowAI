@@ -40,4 +40,4 @@ Giriş alanının zemini #202020, ikincil yüzeyleri #303030, kenarlıkları #48
 - [ ] Yeni özellikler gerçek servislerden veri alıyor ve veritabanı dışında yürütülmesi gereken denemeler yalıtıldı.
 - [ ] Derleme, UI sınaması ve lisans kontrolü kaydedildi.
 
-Önizleme standart Windows Forms kullanır. DevExpress ile uygulama geliştirmek için [lisans koşullarının](../README.md#devexpress-ve-lisans) sağlandığı doğrulanmalıdır.
+Debug önizlemesi standart Windows Forms kullanır. Release yapılandırmasında Menü Yönetimi DevExpress GridControl ve GridView kullanır. Dağıtım öncesinde [lisans koşullarının](../README.md#devexpress-ve-lisans) sağlandığı doğrulanmalıdır.

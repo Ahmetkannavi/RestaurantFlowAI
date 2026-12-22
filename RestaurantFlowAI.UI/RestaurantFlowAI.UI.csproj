@@ -10,9 +10,18 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(UseLicensedDevExpress)' == ''">
+    <UseLicensedDevExpress>true</UseLicensedDevExpress>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(UseLicensedDevExpress)' == 'true'">
+    <DefineConstants>$(DefineConstants);DEVEXPRESS</DefineConstants>
+  </PropertyGroup>
+
   <!-- Deneme dosyaları önizlemeye girmez. Yalnızca geliştirme hakkı doğrulanınca etkinleştirilir. -->
   <ItemGroup Condition="'$(UseLicensedDevExpress)' == 'true'">
     <PackageReference Include="DevExpress.Win" Version="26.1.5" />
+    <PackageReference Include="DevExpress.Win.Grid" Version="26.1.5" />
   </ItemGroup>
 
   <ItemGroup>
