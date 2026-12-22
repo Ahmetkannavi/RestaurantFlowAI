@@ -8,6 +8,7 @@ internal sealed partial class OrderPage : OperationsPage
 {
     private readonly RestaurantServices services;
     private readonly bool waiterLayout;
+    private readonly string availableTableLabel;
     private readonly ListBox tables = List("Masalar");
     private readonly ListBox products = List("Satışa açık ürünler");
     private readonly ComboBox categories = new() { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Kategori" };
@@ -24,10 +25,12 @@ internal sealed partial class OrderPage : OperationsPage
     private readonly ActionButton add, send, plus, minus, remove, cancel, pay;
     public bool HasDraft => draft.Count > 0;
 
-    public OrderPage(RestaurantServices services, Action<int> openPayment, bool waiterLayout = false) : base("OrderPage")
+    public OrderPage(RestaurantServices services, Action<int> openPayment, bool waiterLayout = false,
+        string availableTableLabel = "Boş") : base("OrderPage")
     {
         this.services = services;
         this.waiterLayout = waiterLayout;
+        this.availableTableLabel = availableTableLabel;
         add = Action("Ürünü Ekle", Symbol.Add, async (_, _) =>
         {
             if (products.SelectedItem is not Choice<ProductDto> product) return;

@@ -104,7 +104,7 @@ internal sealed partial class OrderPage
         {
             foreach (var table in tableRows)
             {
-                var tile = new TableTile(table, compact: true);
+                var tile = new TableTile(table, compact: true, availableLabel: availableTableLabel);
                 tile.Click += async (_, _) => await SelectAsync(table.Id);
                 tableCards.Controls.Add(tile);
             }

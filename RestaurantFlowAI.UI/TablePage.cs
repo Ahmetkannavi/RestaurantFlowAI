@@ -220,13 +220,15 @@ internal sealed class TableTile : Button
 {
     private bool marked, hover;
     private readonly bool compact;
+    private readonly string availableLabel;
     public TableDto Item { get; }
-    private string Status => Item.IsAvailable ? "Boş" : Item.StatusLabel;
+    private string Status => Item.IsAvailable ? availableLabel : Item.StatusLabel;
 
-    public TableTile(TableDto item, bool compact = false)
+    public TableTile(TableDto item, bool compact = false, string availableLabel = "Boş")
     {
         Item = item;
         this.compact = compact;
+        this.availableLabel = availableLabel;
         Name = $"Table{item.Id}";
         Text = $"Masa {item.TableNumber}";
         AccessibleName = $"{Text}, {Status}, {item.Capacity} kişi" +

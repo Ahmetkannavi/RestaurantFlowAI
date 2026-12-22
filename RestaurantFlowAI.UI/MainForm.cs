@@ -44,7 +44,8 @@ public partial class MainForm : Form
         }
         if (role != StaffRole.Cook)
         {
-            orders = new OrderPage(services, OpenPayment, role == StaffRole.Waiter);
+            orders = new OrderPage(services, OpenPayment, waiterLayout: true,
+                availableTableLabel: role == StaffRole.Administrator ? "Müsait" : "Boş");
             payment = new PaymentPage(services.Orders, services.Payments,
                 role == StaffRole.Administrator ? RefreshAfterTableChangeAsync : () => Task.CompletedTask);
             Controls.AddRange([orders, payment]);
