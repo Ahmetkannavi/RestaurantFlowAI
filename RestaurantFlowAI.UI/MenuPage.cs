@@ -55,7 +55,10 @@ internal sealed class MenuPage : ManagementPage
         status.TabIndex = 4;
         AddButton.TabIndex = 5;
         productGrid.TabIndex = categoryGrid.TabIndex = 6;
-        Controls.AddRange([productTab, categoryTab, search, filter, status, productGrid, categoryGrid, empty]);
+        Controls.AddRange([productTab, categoryTab, search, filter, status, empty]);
+#if !DEVEXPRESS
+        Controls.AddRange([productGrid, categoryGrid]);
+#endif
 #if DEVEXPRESS
         productDevGrid.MainView = productDevView;
         categoryDevGrid.MainView = categoryDevView;
@@ -114,11 +117,12 @@ internal sealed class MenuPage : ManagementPage
         categoryMode = showCategories;
         productTab.SelectPage(!categoryMode);
         categoryTab.SelectPage(categoryMode);
-        productGrid.Visible = filter.Visible = !categoryMode;
-        categoryGrid.Visible = categoryMode;
 #if DEVEXPRESS
         productDevGrid.Visible = filter.Visible = !categoryMode;
         categoryDevGrid.Visible = categoryMode;
+#else
+        productGrid.Visible = filter.Visible = !categoryMode;
+        categoryGrid.Visible = categoryMode;
 #endif
         search.PlaceholderText = search.AccessibleName = categoryMode ? "Kategori ara" : "Ürün ara";
         AddButton.Text = categoryMode ? "Yeni Kategori" : "Yeni Ürün";
@@ -222,7 +226,8 @@ internal sealed class MenuPage : ManagementPage
 #if DEVEXPRESS
     private static void ConfigureDevGrid(GridControl control, GridView view)
     {
-        control.Dock = DockStyle.Fill;
+        control.Dock = DockStyle.None;
+        control.TabIndex = 6;
         control.LookAndFeel.UseDefaultLookAndFeel = false;
         control.LookAndFeel.SkinName = "Basic";
         view.OptionsBehavior.Editable = false;
@@ -231,6 +236,7 @@ internal sealed class MenuPage : ManagementPage
         view.OptionsView.ShowGroupPanel = false;
         view.OptionsView.ShowIndicator = false;
         view.OptionsView.RowAutoHeight = false;
+        view.OptionsView.ColumnAutoWidth = false;
         view.RowHeight = 40;
         view.Appearance.HeaderPanel.Font = GridHeading;
         view.Appearance.HeaderPanel.BackColor = Quiet;
@@ -239,35 +245,31 @@ internal sealed class MenuPage : ManagementPage
         view.Appearance.Row.ForeColor = Ink;
         view.Appearance.FocusedRow.BackColor = Color.MistyRose;
         view.Appearance.FocusedRow.ForeColor = Ink;
+        view.CustomColumnDisplayText += (_, e) =>
+        {
+            if (e.Column.FieldName == "IsActive" && e.Value is bool active)
+                e.DisplayText = !active ? "Pasif" : e.ListSourceRowIndex >= 0 &&
+                    view.GetRow(e.ListSourceRowIndex) is ProductDto { CategoryActive: false } ? "Kategori pasif" : "Aktif";
+            if (e.Column.FieldName == "Price" && e.Value is decimal price)
+                e.DisplayText = Money(price);
+        };
     }
 
     private static void ConfigureColumns(GridView view, bool categories)
     {
         view.PopulateColumns();
         foreach (DevExpress.XtraGrid.Columns.GridColumn column in view.Columns) column.Visible = false;
-        view.CustomColumnDisplayText += (_, e) =>
-        {
-            if (e.Value == null) return;
-            if (categories && e.Column.FieldName == nameof(CategoryDto.IsActive))
-                e.DisplayText = (bool)e.Value ? "Aktif" : "Pasif";
-            if (!categories && e.Column.FieldName == nameof(ProductDto.IsActive))
-                e.DisplayText = e.ListSourceRowIndex >= 0 && view.GetRow(e.ListSourceRowIndex) is ProductDto product
-                    ? product.IsActive ? product.CategoryActive ? "Aktif" : "Kategori pasif" : "Pasif"
-                    : e.DisplayText;
-            if (!categories && e.Column.FieldName == nameof(ProductDto.Price))
-                e.DisplayText = Money((decimal)e.Value);
-        };
         if (categories)
         {
-            SetColumn(view, "Name", "Kategori Adı", 65);
-            SetColumn(view, "IsActive", "Durum", 35);
+            SetColumn(view, "Name", "Kategori Adı", 320);
+            SetColumn(view, "IsActive", "Durum", 160);
         }
         else
         {
-            SetColumn(view, "Name", "Ürün Adı", 30);
-            SetColumn(view, "CategoryName", "Kategori", 22);
-            SetColumn(view, "IsActive", "Durum", 20);
-            SetColumn(view, "Price", "Fiyat", 28, true);
+            SetColumn(view, "Name", "Ürün Adı", 280);
+            SetColumn(view, "CategoryName", "Kategori", 200);
+            SetColumn(view, "IsActive", "Durum", 160);
+            SetColumn(view, "Price", "Fiyat", 170, true);
         }
     }
 
@@ -279,6 +281,17 @@ internal sealed class MenuPage : ManagementPage
         column.Caption = caption;
         column.VisibleIndex = view.VisibleColumns.Count;
         column.Width = width;
+        column.MinWidth = width;
+        if (field == "IsActive")
+        {
+            var editor = view.GridControl.RepositoryItems.OfType<DevExpress.XtraEditors.Repository.RepositoryItemTextEdit>().FirstOrDefault();
+            if (editor == null)
+            {
+                editor = new DevExpress.XtraEditors.Repository.RepositoryItemTextEdit();
+                view.GridControl.RepositoryItems.Add(editor);
+            }
+            column.ColumnEdit = editor;
+        }
         if (right) column.AppearanceCell.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
     }
 #endif
