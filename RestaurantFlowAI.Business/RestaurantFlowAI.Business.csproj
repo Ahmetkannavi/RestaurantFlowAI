@@ -14,6 +14,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.ML" Version="5.0.1" />
     <InternalsVisibleTo Include="RestaurantFlowAI.Tests" />
+    <InternalsVisibleTo Include="UiSmoke" />
+    <InternalsVisibleTo Include="ManagementSmoke" />
+    <InternalsVisibleTo Include="RoleSmoke" />
+    <InternalsVisibleTo Include="OperationsSmoke" />
   </ItemGroup>
 
 </Project>

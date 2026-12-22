@@ -101,3 +101,9 @@ Başlangıç ve bitişte gerçek dosyanın SHA-256 değeri ve son yazma zamanı 
 ### Dolu masayı düzenleme ve boşaltma
 
 Son 008A güncellemesinde dolu masanın numarası ve kapasitesi aynı formda düzenlenir. WinForms sınaması yeni değerleri kaydeder ve açık siparişin açılış numarasını doğrular. Geçici SQLite gösteriminde iptalden vazgeçildiğinde masa dolu kaldı. Bekleyen #103 numaralı sipariş için ₺910,00 tutar gösterildi. Açık iptal onayı sonrası dolu masa sayısı 5’ten 4’e, boş masa sayısı 6’dan 7’ye değişti. Pano #103 kaydını İptal edildi olarak gösterdi ve ciro ₺22.785,00 olarak kaldı. Hazır #107 numaralı sipariş için 008B ödeme bildirimi görüldü ve masa dolu kaldı.
+
+## 008B · Gerçek masaüstü
+
+Yalıtılmış gösterimde Garson, Aşçı ve Yönetici gerçek giriş formlarıyla açıldı. Garson Masa 1 için Sütlaç ve Türk Kahvesi ekledi ve adedi değiştirdi. #3 numaralı sipariş ₺245,00 ile mutfağa gönderildi. Aşçı siparişi hazırlamaya aldı, ardından hazır olarak işaretledi. Mutfak görünümünde tutar yoktu. Garson yeniden giriş yapıp Kart yöntemini seçti ve yerel ödemeyi açıkça onayladı. Masa 1 müsait oldu. Yönetici panelinde ₺245,00 ciro, 1 ödenen sipariş ve #3 geçmiş kaydı göründü. Yönetici Masa 3'ü seçip Masayı Boşalt ile #2 hesabının önceden seçildiğini doğruladı. Bu ikinci hesaba ödeme yapılmadı.
+
+Masaüstü %125 ölçekli 1920×1080 ekranda normal, küçültülmüş ve ekranı kaplayan pencerelerde incelendi. Otomatik rol yerleşimleri ayrıca 1366×768, 1920×1080 ve asgari boyutta, %125 ve %100 benzetiminde geçti. Görseller yerelde `artifacts/008B/preview/` altında bulunur. Gösterim kayıtları kullanıcının asıl veritabanına yazılmadı.

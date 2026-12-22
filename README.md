@@ -6,12 +6,26 @@
 
 Menü ve masa yönetimi, sipariş, mutfak, yerel ödeme kaydı ve kontrol paneli servisleri SQLite üzerinde çalışır. ML.NET ile günlük ciro tahmini için ödenmiş sipariş geçmişi veya açıkça seçilen sentetik gösterim kullanılabilir.
 
-**009A masaüstü önizlemesi** — Açılışta rol seçilir. Yöneticiyim, Garsonum ve Aşçıyım ilgili giriş durumunu gösterir. Yönetici ekranındaki Yönetim Panelini Aç, salt okunur Kontrol Paneli önizlemesini açar. Kaydol, hesap kaydının henüz kullanılamadığını bildirir. Rol seçimi kimlik doğrulamaz ve yetki denetimi sağlamaz. [Onaylı tasarım](docs/download.svg) dört göstergeyi, satış çizgisini, masa halkasını, son siparişleri ve satış adediyle orantılı ürün çubuklarını bir arada gösterir. F5 verileri yeniler. Alt+1…7 bölümler arasında geçiş yapar. Alt+2 ile Menü Yönetimi, Alt+3 ile Masa Yönetimi açılır. Diğer dört bölüm yer tutucudur.
+**008B masaüstü uygulaması** — Yönetici, garson ve aşçı kendi ortak rol hesabıyla giriş yapar. Yönetici mevcut paneli, yönetim ekranlarını ve operasyonları açar. Garson sipariş ve ödeme ekranlarını, aşçı mutfak ekranını kullanır. F5 verileri yeniler. Yapay zeka ekranı sonraki aşamadadır.
 
 **Veri güvenliği** — Normal çalıştırmada yönetim ekranları yerel veritabanına yazar. Önce kurulum geçişlerini tamamlayın. Denemelerde aşağıdaki geçici veritabanı sınamalarını kullanın.
 
 - Menüde Ürünler ve Kategoriler arasında geçin. Adla arayın, duruma veya kategoriye göre süzün. Satırı seçerek düzenleyin, pasife alın, etkinleştirin veya silin. Fiyatı örneğin 49,95 biçiminde girin.
-- Masalarda durum süzgecini kullanıp bir kart seçin. Dolu masada Düzenle ile numara ve kapasiteyi güncelleyebilirsiniz. Siparişin açılış numarası saklanır. Masayı Boşalt, bekleyen veya hazırlanan sipariş için tutarı göstererek iptal onayı ister. Hazır sipariş 008B ödeme ekranını gerektirir. Dolu masada silme ve pasife alma kapalıdır. Sipariş geçmişi olan kayıtları silmek yerine pasife alabilirsiniz.
+- Masalarda durum süzgecini kullanıp bir kart seçin. Dolu masada Düzenle ile numara ve kapasiteyi güncelleyebilirsiniz. Siparişin açılış numarası saklanır. Masayı Boşalt, bekleyen veya hazırlanan sipariş için tutarı göstererek iptal onayı ister. Hazır siparişin hesabı ödeme ekranında önceden seçilir. Geçerli ödeme masayı otomatik boşaltır. Dolu masada silme ve pasife alma kapalıdır. Sipariş geçmişi olan kayıtları silmek yerine pasife alabilirsiniz.
+
+## Yerel rol hesapları
+
+Veritabanı kurulumundan sonra aşağıdaki ilk komutla yerel hesapları bir kez kurun. Yönetici için `yonetici`, garson için `garson`, aşçı için `asci` kullanılır. Her rol için 12–128 karakterli farklı bir parola belirleyin. Kurulum mevcut hesap dosyasının üzerine yazmaz.
+
+```powershell
+dotnet run --project .\RestaurantFlowAI.UI\RestaurantFlowAI.UI.csproj -c Release -- --hesaplari-kur
+dotnet run --project .\RestaurantFlowAI.UI\RestaurantFlowAI.UI.csproj -c Release
+dotnet run --file tests/OperationsSmoke.cs
+```
+
+Son komut otomatik operasyon sınamasını geçici SQLite dosyasında çalıştırır. Yerel akademik gösterim için masaüstündeki **RestaurantFlow AI - Akademik Gösterim** kısayolunu kullanın. Gösterim ayrı hesap ve SQLite dosyaları kullanır. Gösterim başlığı pencerenin üstünde görünür. Uygulama doğrudan açıldığında kalıcı hesaplar henüz kurulmadıysa ve gösterim hazırsa aynı ayrı akademik ortam açılır. Kalıcı kurulum tamamlandığında doğrudan başlatma kalıcı hesaplara döner.
+
+Ortak rol hesapları akademik gösterim içindir. Kişi bazında işlem sahipliği sağlamaz.
 
 ## DevExpress ve lisans
 

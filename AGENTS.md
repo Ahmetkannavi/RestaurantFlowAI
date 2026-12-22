@@ -18,8 +18,13 @@
 ## Yönetim ekranları
 
 - 008A yönetim sayfalarında gerçek veritabanına yazılabilir. Sınamalarda geçici SQLite kullanan `RestaurantServices` örneğini `MainForm` kurucusuna ver. Kullanıcının dosyasında deneme kaydı oluşturma.
-- `ManagementPage`, `EditDialog`, `RecordGrid` ve `Feedback` bileşenlerini uygun yerlerde kullan. Doluluğu `TableDto.ActiveOrderId` üzerinden oku. Dolu masada numara ve kapasiteyi düzenlemeye izin ver. Siparişin açılış numarasını koru. Masayı Boşalt eyleminde mevcut siparişi doğrula ve izin verilen iptal için açık onay al. Hazır siparişte 008B ödeme bağlantısını bekle.
+- `ManagementPage`, `EditDialog`, `RecordGrid` ve `Feedback` bileşenlerini uygun yerlerde kullan. Doluluğu `TableDto.ActiveOrderId` üzerinden oku. Dolu masada numara ve kapasiteyi düzenlemeye izin ver. Siparişin açılış numarasını koru. Masayı Boşalt eyleminde mevcut siparişi doğrula ve izin verilen iptal için açık onay al. Hazır siparişin kimliğini ödeme ekranına aktar. Masayı geçerli ödeme veya açık iptal onayından sonra boşalt.
 - Arayüz değişikliklerinde `tests/UiSmoke.cs` ile `tests/ManagementSmoke.cs` sınamalarını birlikte çalıştır.
+
+## Erişim ve operasyonlar
+
+- Yönetici, Garson ve Aşçı ortak hesaplarını kullan. İş servisleri yetkiyi oturumdan denetler. Mutfak fişlerinde fiyat veya tutar taşıma. Çalışan kaydını ve yönetici onayını ayrı kapsam onayı olmadan açma.
+- Rol ve operasyon değişikliklerinde RoleSmoke, OperationsSmoke ve mevcut arayüz sınamalarını yalıtılmış veritabanında çalıştır. Parola, hesap doğrulayıcısı ve gösterim hesap dosyasını depoya ekleme.
 
 ## Git ve doğrulama
 

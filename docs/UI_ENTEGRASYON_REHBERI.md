@@ -1,6 +1,6 @@
 # Windows Forms entegrasyonu
 
-008A sürümünde Kontrol Paneli, Menü ve Masa Yönetimi standart Windows Forms ile çalışır. Dört ekran yer tutucudur. `DevExpress.Win 26.1.5` çalışma zamanı 007A aşamasında doğrulandı. Başvuru önizlemede kapalıdır. DevExpress geliştirme hakkı ve görsel tasarımcı desteği ayrıca doğrulanmalıdır. [Lisans](../README.md#devexpress-ve-lisans) · [Tasarım sistemi](TASARIM_SISTEMI.md)
+008B sürümünde Kontrol Paneli, Menü, Masa, Sipariş, Mutfak ve Ödeme ekranları Windows Forms ile çalışır. Yapay zeka ekranı yer tutucudur. `DevExpress.Win 26.1.5` çalışma zamanı 007A aşamasında doğrulandı. Başvuru önizlemede kapalıdır. DevExpress geliştirme hakkı ve görsel tasarımcı desteği ayrıca doğrulanmalıdır. [Lisans](../README.md#devexpress-ve-lisans) · [Tasarım sistemi](TASARIM_SISTEMI.md)
 
 ## Modern Red Hospitality
 
@@ -16,15 +16,13 @@ Kırmızıyı geniş arka planlara yaymayın. Aşırı doygun renklerden, sert g
 
 ## Başlangıç ve yaşam süresi
 
-Program önce antrasit rol seçimi penceresini açar. Yöneticiyim, Garsonum ve Aşçıyım kendi giriş durumu ekranlarını açar. Yönetici ekranındaki Yönetim Panelini Aç mevcut önizlemeye geçer. Kaydol, çalışan kaydının durumunu açıklar. Geri Dön veya Esc, rol seçimine döner.
+Program önce antrasit rol seçimini açar. Giriş formu kullanıcı adı ve maskeli parola alır. Doğrulanmış rol kendi çalışma alanını açar. Geri Dön veya Esc giriş türüne, Oturumu Kapat yeni rol seçimine götürür. Çalışan kaydı ve onayı sonraki ticari kapsamdadır. Yerel hesap kurulumu README bölümündedir.
 
-Bu önizlemede kimlik doğrulama, hesap kaydı ve yönetici onayı bulunmaz. Gerçek formlar ilgili servisler hazır olduğunda eklenebilir. Rol ekranı veritabanına bağlanmaz. Pencerenin yerleşimini ve önizleme geçişini sınamak için `dotnet run --file tests/RoleSmoke.cs` çalıştırın. Elle inceleme için sonuna `-- --preview` ekleyin. Bu modda yönetim paneli geçici SQLite dosyasını kullanır.
-
-Normal açılışta panel salt okunur `IDashboardService` kullanır. Yönetim ekranları `RestaurantServices` içinden yalnızca kategori, ürün ve masa servislerini alır. Geçici sınamada tüm sayfalar aynı yalıtılmış servis grubunu kullanır. Geçişler kendiliğinden uygulanmaz. Her servis çağrısı kendi bağlamını kapatır.
+Panel `IDashboardService` üzerinden verileri okur. Yönetim ekranları `RestaurantServices` içinden yalnızca kategori, ürün ve masa servislerini alır. Geçici sınamada tüm sayfalar aynı yalıtılmış servis grubunu kullanır. Geçişler kendiliğinden uygulanmaz. Her servis çağrısı kendi bağlamını kapatır.
 
 `ManagementPage` yenileme, seçim eylemleri ve işlem geri bildirimini paylaşır. `EditDialog` kullanıcı girdisini UI iş parçacığında okur. Servis işlemleri arka planda çalışır. Ad ve fiyat kuralları servistedir. Etkinlik ayrı bir eylemdir. Kategori pasifken ürünün kendi seçimi korunur. Ürün filtresi ürünün etkinlik alanına bakar. Satışa engel kategori ayrıca belirtilir.
 
-`TablePage` doluluğu `ActiveOrderId` ile gösterir. Numara düzenlemesi siparişin açılış numarasını değiştirmez. Masayı Boşalt seçili masanın açık siparişini yeniden okur ve iptale uygun hesabı açık onayla `CancelConfirmed` üzerinden kapatır. Hazır siparişin ödemesi için 008B’de aynı sipariş kimliğini ödeme ekranına iletin. Başarılı işlem sonrası masa listesi ve pano yeniden okunur.
+`TablePage` doluluğu `ActiveOrderId` ile gösterir. Numara düzenlemesi siparişin açılış numarasını değiştirmez. Masayı Boşalt seçili masanın açık siparişini yeniden okur ve iptale uygun hesabı açık onayla `CancelConfirmed` üzerinden kapatır. Hazır siparişin kimliği ödeme ekranına iletilir ve hesap önceden seçilir. Başarılı işlem sonrası masa listesi ve pano yeniden okunur.
 
 Aşağıdaki örnek servisleri gösterir.
 

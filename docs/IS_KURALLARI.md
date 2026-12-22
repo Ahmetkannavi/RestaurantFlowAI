@@ -44,3 +44,9 @@ flowchart TD
 ## Günlük göstergeler
 
 Türkiye saatiyle gün başlangıcı dahil, ertesi gün başlangıcı hariç tutulur. Bugünkü ciro, adet, ortalama ve en çok satan beş ürün ödeme kapanışına dayanır. Sıralama satır miktarına göredir. Ad değişirse ürün kimliği ve kayıtlı ad birlikte gruplandırılır. Son beş sipariş açılış zamanına göre tüm durumlardan gelir. Yedi günlük ciro bugünü içerir. Tahmin ise yalnızca biten günleri kullanır.
+
+## 008B · Çalışma alanları
+
+Yönetici mevcut yönetim ve operasyon işlevlerini kullanır. Garson etkin menüyü, masaları, siparişleri ve ödemeyi kullanır. Aşçı yalnızca fiyat içermeyen mutfak fişlerini ve izinli hazırlık geçişlerini kullanır.
+
+Yeni sipariş gönderime kadar taslaktır. Gönderme işlemi fiyatı ve ürün adını güncel menüye karşı doğrular, boş masada tek işlemle siparişi açar. Bekleyen sipariş kalemleri değiştirilebilir. Hazırlık başladıktan sonra kalem eklenmez. Nakit ve Kart yerel ödeme kaydıdır. Yalnızca hazır sipariş ödenebilir. Ödeme veya izinli ve onaylanmış iptal siparişi kapatır. Geçmiş fiyatlar saklanır.

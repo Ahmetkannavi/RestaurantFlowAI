@@ -159,7 +159,7 @@ internal sealed class EditDialog : Form
         return Field(label, box);
     }
 
-    public bool Submit(Control owner, Func<Action> prepare)
+    public bool Submit(Control? owner, Func<Action> prepare)
     {
         int top = fieldsTop + inputs.Count * 70;
         ClientSize = new Size(440, top + 120);
@@ -197,7 +197,7 @@ internal sealed class EditDialog : Form
                 if (DialogResult != DialogResult.OK && !inputs.Any(c => c.Focused)) (inputs.FirstOrDefault(c => c.TabStop) ?? save).Focus();
             }
         };
-        return ShowDialog(owner.FindForm()) == DialogResult.OK;
+        return ShowDialog(owner?.FindForm()) == DialogResult.OK;
     }
 
     public static decimal Price(TextBox box)

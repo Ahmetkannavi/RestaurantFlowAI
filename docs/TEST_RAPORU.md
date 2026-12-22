@@ -58,3 +58,11 @@ Debug ve Release derlemelerinde 0 hata, 0 uyarı. Her yapılandırmada aynı 25 
 dotnet run --file tests/ManagementSmoke.cs
 dotnet run --file tests/ManagementSmoke.cs -- --96dpi
 ```
+
+## 008B · Rol, operasyon ve bütünlük sınamaları
+
+Debug ve Release derlemeleri sıfır hata ve uyarıyla tamamlandı. Her yapılandırmada 28 xUnit testi geçti ve test atlanmadı. RoleSmoke, OperationsSmoke, UiSmoke ve ManagementSmoke %125 ile %100 benzetiminde çalıştırıldı. DatabaseSmoke geçişleri, geçmişi ve parasal doğruluğu doğruladı. EF Core bekleyen model değişikliği bildirmedi.
+
+RoleAccountTests üç sabit hesabı, yanlış parola ve rol reddini, eski kullanıcı adı reddini, servis düzeyinde erişim engelini, kapatılmış oturumu, değişen fiyat ve geçersiz adedi, iki ürünlü siparişi, mutfak geçişlerini, çift ödeme engelini, iptali ve ciroyu doğrular. Gerçek masaüstü senaryosu ayrı SQLite dosyasında tamamlandı.
+
+Asıl veritabanı salt okunur denetlendi. SQLite bütünlük sonucu `ok`, yabancı anahtar hatası 0, uygulanmış geçiş sayısı 3 ve tetikleyici sayısı 7. Dosya SHA-256 değeri denetim öncesi ve sonrası aynı kaldı.

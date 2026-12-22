@@ -12,21 +12,69 @@ public partial class MainForm : Form
     private readonly MessagePanel notice = new();
     private readonly MenuPage? catalog;
     private readonly TablePage? tables;
+    private readonly OrderPage? orders;
+    private readonly KitchenPage? kitchen;
+    private readonly PaymentPage? payment;
+    private readonly System.Windows.Forms.Timer poll = new() { Interval = 8000 };
+    private int[] allowed = [0, 1, 2, 3, 4, 5, 6];
+    private readonly bool academicDemo;
+    public bool LogOutRequested { get; private set; }
     private int current;
     private Task? dashboardRefresh;
     private string? error;
     private string date = RestaurantTime.Local(DateTime.UtcNow).ToString("d MMMM yyyy • dddd", Turkish);
 
-    public MainForm() : this(new RestaurantServices(), RestaurantServices.CreateReadOnlyDashboard()) { }
-
-    public MainForm(RestaurantServices services, IDashboardService? overview = null) : this(overview ?? services.Dashboard)
+    public MainForm(RestaurantServices services, RestaurantSession? session = null) : this(services.Dashboard)
     {
-        catalog = new MenuPage(services.Categories, services.Products) { TabIndex = 2 };
-        tables = new TablePage(services.Tables, services.Orders, RefreshAfterTableChangeAsync) { TabIndex = 2 };
-        Controls.AddRange([catalog, tables]);
+        academicDemo = session?.IsAcademicDemo == true;
+        var role = session?.Role ?? StaffRole.Administrator;
+        allowed = role switch
+        {
+            StaffRole.Waiter => [3, 5],
+            StaffRole.Cook => [4],
+            _ => [0, 1, 2, 3, 4, 5, 6]
+        };
+        if (role == StaffRole.Administrator)
+        {
+            catalog = new MenuPage(services.Categories, services.Products) { TabIndex = 2 };
+            tables = new TablePage(services.Tables, services.Orders, RefreshAfterTableChangeAsync, OpenPayment) { TabIndex = 2 };
+            Controls.AddRange([catalog, tables]);
+        }
+        if (role != StaffRole.Cook)
+        {
+            orders = new OrderPage(services, OpenPayment, role == StaffRole.Waiter);
+            payment = new PaymentPage(services.Orders, services.Payments,
+                role == StaffRole.Administrator ? RefreshAfterTableChangeAsync : () => Task.CompletedTask);
+            Controls.AddRange([orders, payment]);
+        }
+        if (role != StaffRole.Waiter)
+        {
+            kitchen = new KitchenPage(services.Kitchen);
+            Controls.Add(kitchen);
+        }
+        if (session != null)
+        {
+            var title = role switch { StaffRole.Administrator => "Yönetici", StaffRole.Waiter => "Garson", _ => "Aşçı" };
+            menu.SetSession(allowed, $"{title} · {session.Username}", () =>
+            {
+                LogOutRequested = true;
+                Close();
+            });
+        }
+        poll.Tick += async (_, _) => { if (Visible && Operation is { } page) await page.ReloadAsync(); };
+        current = allowed[0];
+        Navigate(current);
     }
 
     private ManagementPage? Management => current switch { 1 => catalog, 2 => tables, _ => null };
+    private OperationsPage? Operation => current switch { 3 => orders, 4 => kitchen, 5 => payment, _ => null };
+
+    private void OpenPayment(int orderId)
+    {
+        if (payment is null || !allowed.Contains(5)) return;
+        payment.SelectOrder(orderId);
+        Navigate(5, true);
+    }
 
     public MainForm(IDashboardService service)
     {
@@ -40,6 +88,7 @@ public partial class MainForm : Form
         header.Reload.Click += async (_, _) =>
         {
             if (Management is { } page) await page.ReloadAsync();
+            else if (Operation is { } operations) await operations.ReloadAsync();
             else await RefreshAsync();
         };
         notice.Back.Click += (_, _) => Navigate(0, true);
@@ -50,7 +99,9 @@ public partial class MainForm : Form
     protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        await RefreshAsync();
+        poll.Start();
+        if (Operation is { } page) await page.ReloadAsync();
+        else if (current == 0) await RefreshAsync();
     }
 
     protected override void OnLoad(EventArgs e)
@@ -74,11 +125,14 @@ public partial class MainForm : Form
         dashboard.Bounds = notice.Bounds = new Rectangle(header.Left, top, header.Width, h - top - gap);
         if (catalog != null) catalog.Bounds = dashboard.Bounds;
         if (tables != null) tables.Bounds = dashboard.Bounds;
+        if (orders != null) orders.Bounds = dashboard.Bounds;
+        if (kitchen != null) kitchen.Bounds = dashboard.Bounds;
+        if (payment != null) payment.Bounds = dashboard.Bounds;
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (keyData == Keys.F5 && (current == 0 || Management != null))
+        if (keyData == Keys.F5 && (current == 0 || Management != null || Operation != null))
         {
             header.Reload.PerformClick();
             return true;
@@ -93,15 +147,24 @@ public partial class MainForm : Form
 
     private void Navigate(int index, bool focus = false)
     {
-        if (Management is { Busy: true } && index != current) return;
+        if (!allowed.Contains(index) || (index != current && (Management?.Busy == true || Operation?.Busy == true))) return;
         bool changed = current != index;
         current = index;
         var page = menu.SelectPage(index, focus);
-        Text = $"{page.Title} — RestaurantFlow AI";
+        Text = $"{page.Title} — RestaurantFlow AI{(academicDemo ? " · Akademik Gösterim" : "")}";
         header.ShowTitle(page.Title, date);
-        header.Reload.Visible = index == 0 || Management != null;
+        header.Reload.Visible = index == 0 || Management != null || Operation != null;
         if (catalog != null) catalog.Visible = index == 1;
         if (tables != null) tables.Visible = index == 2;
+        if (orders != null) orders.Visible = index == 3;
+        if (kitchen != null) kitchen.Visible = index == 4;
+        if (payment != null) payment.Visible = index == 5;
+        if (Operation is { } operations)
+        {
+            notice.Visible = dashboard.Visible = false;
+            if (changed || focus) _ = operations.ReloadAsync();
+            return;
+        }
         if (Management is { } management)
         {
             notice.Visible = dashboard.Visible = false;
@@ -123,6 +186,24 @@ public partial class MainForm : Form
 
     private Task RefreshAsync() =>
         dashboardRefresh is { IsCompleted: false } ? dashboardRefresh : dashboardRefresh = ReadDashboardAsync();
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel |= Management?.Busy == true || Operation?.Busy == true;
+            if (!e.Cancel && orders?.HasDraft == true)
+                e.Cancel = !Feedback.Confirm(this, "Mutfağa gönderilmemiş sipariş taslağı silinsin mi?");
+        }
+        if (e.Cancel) LogOutRequested = false;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) poll?.Dispose();
+        base.Dispose(disposing);
+    }
 
     private async Task RefreshAfterTableChangeAsync()
     {

@@ -26,4 +26,5 @@ Tek işletme, tek Windows bilgisayarı ve eşzamanlı birkaç yerel işlem varsa
 - **Teslim engeli** — DevExpress.Win ve Win.Design 26.1.5 yerelde var. Lisans dosyasının bulunması geliştirme hakkını kanıtlamıyor. Geçerli hak ve Visual Studio tasarımcısı doğrulanana kadar koşullu başvuru kapalıdır.
 - **Orta** — Menü filtreleri yüklü listeyi tarar, her masa için bir denetim oluşturulur. Çok büyük salonlar ve uzun süreli bellek kullanımı ölçülmedi. Dışarıdan yapılan değişiklikler F5 veya sayfaya dönüşle yüklenir.
 - **Düşük** — Uzun adlar tabloda kısalabilir. Tam ad düzenleme penceresindedir. Dar pencere masa kartlarını dikey kaydırır. İkinci fiziksel monitör ve ekran okuyucu sınanmadı.
-- **008B bağımlılığı** — Hazır siparişin ödeme bağlantısı 008B aşamasında tamamlanacaktır. O zamana kadar Masayı Boşalt ödeme gerektiğini bildirir.
+- **Ticari kapsam** — Kişi bazında hesaplar, çalışan kaydı, yönetici onayı ve işlem sahipliği ertelendi. Yerel rol hesapları Windows profilinin dosya erişimine dayanır.
+- **İlave sipariş** — Hazırlık başladıktan sonra mevcut siparişe kalem eklenmez. Ayrı mutfak partileri yeni tasarım gerektirir.

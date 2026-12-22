@@ -6,7 +6,7 @@
 
 ## Giriş türü seçimi · Minimal Corporate Hospitality
 
-Giriş alanının zemini #202020, ikincil yüzeyleri #303030, kenarlıkları #484848 ve yardımcı metni #A3A3A3 rengindedir. Mevcut kırmızı servis amblemi sol üsttedir. Segoe UI kullanılır. Ekranın ortasında 396 mantıksal piksele kadar genişleyen bir grup vardır. Kırmızı yönetici düğmesi 54, eş boyutlu çalışan düğmeleri 48 mantıksal piksel yüksekliğindedir. Kaydol bir metin bağlantısıdır. Giriş durumu ekranları aynı düzeni paylaşır.
+Giriş alanının zemini #202020, ikincil yüzeyleri #303030, kenarlıkları #484848 ve yardımcı metni #A3A3A3 rengindedir. Mevcut kırmızı servis amblemi sol üsttedir. Segoe UI kullanılır. Ekranın ortasında 396 mantıksal piksele kadar genişleyen bir grup vardır. Kırmızı yönetici düğmesi 54, eş boyutlu çalışan düğmeleri 48 mantıksal piksel yüksekliğindedir. Kullanıcı adı, maskeli parola, Giriş Yap ve Geri Dön denetimleri aynı düzeni paylaşır.
 
 ## Pencere ve ortak kurallar
 

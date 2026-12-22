@@ -1,4 +1,4 @@
-using System.Drawing.Drawing2D;
+using RestaurantFlowAI.Business;
 using static RestaurantFlowAI.UI.Theme;
 
 namespace RestaurantFlowAI.UI;
@@ -10,27 +10,26 @@ public sealed class RoleSelectionForm : Form
     private static readonly Color Outline = Color.FromArgb(72, 72, 72);
     private static readonly Font HeadingFont = new("Segoe UI", 21, FontStyle.Bold);
     private static readonly Font DetailFont = new("Segoe UI", 11);
-    private static readonly Font AccountFont = new("Segoe UI", 10);
     private readonly Label heading = LabelFor("Hoş Geldiniz", Paper, HeadingFont);
     private readonly Label detail = LabelFor("Devam etmek için giriş türünü seçin.", Secondary, DetailFont);
     private readonly RoleButton manager = new("Yöneticiyim", Symbol.Manager, true) { TabIndex = 0 };
     private readonly RoleButton waiter = new("Garsonum", Symbol.Serve) { TabIndex = 1 };
     private readonly RoleButton cook = new("Aşçıyım", Symbol.Kitchen) { TabIndex = 2 };
-    private readonly Label account = LabelFor("Henüz hesabınız yok mu?", Secondary, AccountFont);
-    private readonly LinkLabel register = new()
-    {
-        Text = "Kaydol", AutoSize = true, BackColor = Ink,
-        LinkColor = Color.White, ActiveLinkColor = Color.White, TabIndex = 3
-    };
-    private readonly RoleButton preview = new("Yönetim Panelini Aç", Symbol.Panel, true)
-    {
-        TabIndex = 0, DialogResult = DialogResult.OK
-    };
-    private readonly RoleButton back = new("Geri Dön", Symbol.Back) { TabIndex = 1 };
+    private readonly Label userLabel = LabelFor("Kullanıcı adı", Paper, DetailFont);
+    private readonly Label passwordLabel = LabelFor("Parola", Paper, DetailFont);
+    private readonly TextBox username = Input("Kullanıcı adı", 0);
+    private readonly TextBox password = Input("Parola", 1);
+    private readonly RoleButton signIn = new("Giriş Yap", Symbol.Complete, true) { TabIndex = 2 };
+    private readonly RoleAccounts accounts;
+    private StaffRole selectedRole;
+    private bool busy;
+    public RestaurantSession? Session { get; private set; }
+    private readonly RoleButton back = new("Geri Dön", Symbol.Back) { TabIndex = 3 };
     private Control? previous;
 
-    public RoleSelectionForm()
+    public RoleSelectionForm(RoleAccounts accounts)
     {
+        this.accounts = accounts;
         Text = "RestaurantFlow AI";
         AccessibleName = "Giriş türü seçimi";
         ShowIcon = false;
@@ -43,18 +42,51 @@ public sealed class RoleSelectionForm : Form
         ClientSize = new Size(1120, 680);
         WindowState = FormWindowState.Maximized;
 
-        Controls.AddRange([heading, detail, manager, waiter, cook, account, register, preview, back]);
-        back.Hide();
-        preview.Hide();
-        manager.Click += (_, _) => ShowPage(manager, "Yönetici Girişi",
-            "Yönetici hesabıyla giriş henüz kullanılamıyor. Yönetim panelini önizleme modunda açabilirsiniz.");
-        waiter.Click += (_, _) => ShowPage(waiter, "Garson Girişi", "Garson hesabıyla giriş henüz kullanılamıyor.");
-        cook.Click += (_, _) => ShowPage(cook, "Aşçı Girişi", "Aşçı hesabıyla giriş henüz kullanılamıyor.");
-        register.LinkClicked += (_, _) => ShowPage(register, "Kaydol",
-            "Hesap kaydı henüz kullanılamıyor. Çalışan kaydı Garson ve Aşçı rolleri için planlanıyor.");
+        password.UseSystemPasswordChar = true;
+        password.MaxLength = 128;
+        username.MaxLength = 64;
+        userLabel.TextAlign = passwordLabel.TextAlign = ContentAlignment.MiddleLeft;
+        Controls.AddRange([heading, detail, manager, waiter, cook, userLabel, username, passwordLabel, password, signIn, back]);
+        ToggleLogin(false);
+        manager.Click += (_, _) => ShowPage(manager, StaffRole.Administrator, "Yönetici Girişi");
+        waiter.Click += (_, _) => ShowPage(waiter, StaffRole.Waiter, "Garson Girişi");
+        cook.Click += (_, _) => ShowPage(cook, StaffRole.Cook, "Aşçı Girişi");
         back.Click += (_, _) => ShowHome();
+        signIn.Click += async (_, _) => await SignInAsync();
     }
 
+    private static TextBox Input(string label, int tab) => new()
+    {
+        Name = tab == 0 ? "Username" : "Password", AccessibleName = label, TabIndex = tab, Font = DetailFont,
+        BackColor = Surface, ForeColor = Paper, BorderStyle = BorderStyle.FixedSingle
+    };
+
+    private async Task SignInAsync()
+    {
+        if (busy) return;
+        busy = true;
+        signIn.Enabled = back.Enabled = username.Enabled = password.Enabled = false;
+        string secret = password.Text;
+        password.Clear();
+        try { Session = await accounts.SignInAsync(selectedRole, username.Text, secret); }
+        catch (Exception ex)
+        {
+            detail.Text = ex is BusinessException ? ex.Message : "Hesap ayarları okunamadı.";
+        }
+        finally
+        {
+            busy = false;
+            signIn.Enabled = back.Enabled = username.Enabled = password.Enabled = true;
+        }
+        if (Session is not null) DialogResult = DialogResult.OK;
+        else password.Focus();
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (busy) e.Cancel = true;
+    }
     private static Label LabelFor(string text, Color color, Font font) => new()
     {
         Text = text, ForeColor = color, BackColor = Ink, TextAlign = ContentAlignment.MiddleCenter,
@@ -62,17 +94,21 @@ public sealed class RoleSelectionForm : Form
         UseMnemonic = false
     };
 
-    private void ShowPage(Control source, string title, string message)
+    private void ShowPage(Control source, StaffRole role, string title)
     {
         previous = source;
-        heading.Text = title;
-        AccessibleName = title;
-        detail.Text = message;
-        ToggleHome(false);
-        back.Show();
-        preview.Visible = source == manager;
+        selectedRole = role;
+        heading.Text = AccessibleName = title;
+        detail.Text = accounts.IsConfigured ? "Kullanıcı adınızı ve parolanızı girin."
+            : "Rol hesapları kurulmadı. Yerel hesap kurulumunu çalıştırın.";
+        username.Text = RoleAccounts.Username(role);
+        manager.Hide();
+        waiter.Hide();
+        cook.Hide();
+        ToggleLogin(true);
+        AcceptButton = signIn;
         PerformLayout();
-        (source == manager ? preview : back).Focus();
+        password.Focus();
     }
 
     private void ShowHome()
@@ -82,25 +118,26 @@ public sealed class RoleSelectionForm : Form
         heading.Text = "Hoş Geldiniz";
         detail.Text = "Devam etmek için giriş türünü seçin.";
         AccessibleName = "Giriş türü seçimi";
-        ToggleHome(true);
-        preview.Hide();
-        back.Hide();
+        password.Clear();
+        username.Clear();
+        ToggleLogin(false);
+        AcceptButton = null;
+        manager.Show();
+        waiter.Show();
+        cook.Show();
         PerformLayout();
         focus?.Focus();
     }
 
-    private void ToggleHome(bool show)
-    {
-        manager.Visible = waiter.Visible = cook.Visible = account.Visible = register.Visible = show;
-    }
+    private void ToggleLogin(bool show) =>
+        username.Visible = password.Visible = userLabel.Visible = passwordLabel.Visible = signIn.Visible = back.Visible = show;
 
     protected override bool ProcessDialogKey(Keys keyData)
     {
         if (keyData != Keys.Escape || previous is null) return base.ProcessDialogKey(keyData);
-        ShowHome();
+        if (!busy) ShowHome();
         return true;
     }
-
     protected override void OnClientSizeChanged(EventArgs e)
     {
         base.OnClientSizeChanged(e);
@@ -125,15 +162,15 @@ public sealed class RoleSelectionForm : Form
     protected override void OnLayout(LayoutEventArgs e)
     {
         base.OnLayout(e);
-        if (Controls.Count != 9) return;
+        if (Controls.Count != 11) return;
         int width = Math.Min(this.Px(396), ClientSize.Width - this.Px(48));
         int left = (ClientSize.Width - width) / 2;
         bool home = previous is null;
-        bool managing = previous == manager;
-        int groupHeight = home ? 250 : managing ? 242 : 185;
+
+        int groupHeight = home ? 212 : 328;
         int top = (ClientSize.Height - this.Px(groupHeight)) / 2;
         heading.SetBounds(left, top, width, this.Px(40));
-        detail.SetBounds(left, top + this.Px(48), width, this.Px(home ? 26 : 59));
+        detail.SetBounds(left, top + this.Px(48), width, this.Px(home ? 26 : 42));
 
         if (home)
         {
@@ -142,19 +179,17 @@ public sealed class RoleSelectionForm : Form
             manager.SetBounds(left, top + this.Px(98), width, this.Px(54));
             waiter.SetBounds(left, top + this.Px(164), half, this.Px(48));
             cook.SetBounds(left + width - half, waiter.Top, half, waiter.Height);
-            int linkWidth = register.PreferredWidth;
-            int labelWidth = TextRenderer.MeasureText(account.Text, account.Font).Width;
-            int rowLeft = (ClientSize.Width - labelWidth - linkWidth - this.Px(6)) / 2;
-            account.SetBounds(rowLeft, top + this.Px(226), labelWidth, this.Px(24));
-            register.Location = new Point(account.Right + this.Px(6), account.Top + (account.Height - register.PreferredHeight) / 2);
         }
         else
         {
-            preview.SetBounds(left, top + this.Px(122), width, this.Px(52));
-            back.SetBounds(left, top + this.Px(managing ? 186 : 122), width, this.Px(48));
+            userLabel.SetBounds(left, top + this.Px(96), width, this.Px(25));
+            username.SetBounds(left, top + this.Px(123), width, username.PreferredHeight);
+            passwordLabel.SetBounds(left, top + this.Px(158), width, this.Px(25));
+            password.SetBounds(left, top + this.Px(185), width, password.PreferredHeight);
+            signIn.SetBounds(left, top + this.Px(228), width, this.Px(48));
+            back.SetBounds(left, top + this.Px(286), width, this.Px(42));
         }
     }
-
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);

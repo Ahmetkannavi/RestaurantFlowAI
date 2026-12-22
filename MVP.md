@@ -4,7 +4,7 @@
 
 ## Mevcut durum
 
-Dört üretim projesi, SQLite ve EF Core geçişleri, iş servisleri, yerel ML.NET tahmini ve otomatik testler hazır. Siparişten ödeme ve masa boşaltmaya kadar akış servisler üzerinden sınandı. DevExpress WinForms deneme kurulumu ve çalışma zamanı uyumluluğu doğrulandı. Windows Forms önizlemesinde [Kontrol Paneli](docs/UI_TEST_RAPORU.md) gerçek kayıtları salt okunur gösterir. Menü ve Masa Yönetimi ekranları servisler üzerinden kayıt ekler, günceller, etkinlik durumunu değiştirir ve izin verilen kayıtları siler. Sipariş, mutfak, ödeme ve yapay zeka ekranları, uçtan uca görsel akış ve lisanslı DevExpress denetimleri bekliyor.
+Dört üretim projesi, SQLite ve EF Core geçişleri, iş servisleri, yerel ML.NET tahmini ve otomatik testler hazır. Siparişten ödeme ve masa boşaltmaya kadar akış servisler üzerinden sınandı. DevExpress WinForms deneme kurulumu ve çalışma zamanı uyumluluğu doğrulandı. Windows Forms önizlemesinde [Kontrol Paneli](docs/UI_TEST_RAPORU.md) gerçek kayıtları salt okunur gösterir. Menü ve Masa Yönetimi ekranları servisler üzerinden kayıt ekler, günceller, etkinlik durumunu değiştirir ve izin verilen kayıtları siler. Sipariş, mutfak ve yerel ödeme ekranları ortak veritabanına bağlıdır. İş akışı üç sabit rol hesabıyla çalışır. Yapay zeka ekranı ve lisanslı DevExpress denetimleri bekliyor.
 
 ## Teknoloji yığını
 
@@ -43,7 +43,7 @@ Kırmızı küçük vurgu alanlarıyla sınırlıdır. Geniş kırmızı zeminle
 
 ## Kapsam dışı
 
-- Kimlik doğrulama ve gelişmiş kullanıcı rolleri
+- Çalışan kaydı, yönetici onayı, kişi bazında hesap yönetimi ve gelişmiş yetkilendirme. Akademik gösterimde üç ortak rol hesabı kullanılır.
 - Stok yönetimi, reçeteler ve malzemeler
 - Maliyet ve kâr yönetimi
 - Gelişmiş raporlama ve ticari çok şubeli kullanım özellikleri

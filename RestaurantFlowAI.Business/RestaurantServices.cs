@@ -11,9 +11,6 @@ public sealed class RestaurantServices
 
     public void InitializeDatabase() => store.Initialize();
 
-    public static IDashboardService CreateReadOnlyDashboard() =>
-        new DashboardService(new RestaurantStore(RestaurantDbContext.OpenReadOnly), TimeProvider.System);
-
     public ICategoryService Categories { get; }
     public IProductService Products { get; }
     public ITableService Tables { get; }
@@ -23,14 +20,20 @@ public sealed class RestaurantServices
     public IDashboardService Dashboard { get; }
     public ISalesForecastService Forecasts { get; }
 
-    public RestaurantServices(Func<RestaurantDbContext>? createContext = null, TimeProvider? clock = null)
+    internal RestaurantServices(Func<RestaurantDbContext>? createContext = null, TimeProvider? clock = null,
+        RestaurantSession? session = null)
     {
-        store = new RestaurantStore(createContext ?? (() => new RestaurantDbContext()));
-        Categories = new CategoryService(store);
-        Products = new ProductService(store);
-        Tables = new TableService(store);
+        var open = createContext ?? (() => new RestaurantDbContext());
+        void Admin() => session?.Require(StaffRole.Administrator);
+        void Sales() => session?.Require(StaffRole.Administrator, StaffRole.Waiter);
+        void KitchenAccess() => session?.Require(StaffRole.Administrator, StaffRole.Cook);
+        store = new RestaurantStore(open, Admin, Admin);
+        var menu = new RestaurantStore(open, Sales, Admin);
+        Categories = new CategoryService(menu);
+        Products = new ProductService(menu);
+        Tables = new TableService(menu);
         clock ??= TimeProvider.System;
-        var workflow = new OrderWorkflow(store, clock);
+        var workflow = new OrderWorkflow(new RestaurantStore(open), clock, Sales, KitchenAccess, Admin);
         Orders = workflow;
         Kitchen = workflow;
         Payments = workflow;
@@ -42,28 +45,37 @@ public sealed class RestaurantServices
 public sealed class BusinessException(string message, Exception? inner = null) : Exception(message, inner);
 
 // Her çağrı kendi bağlamını kullanır. Yazma kilidi, kurallar okunmadan önce alınır.
-internal sealed class RestaurantStore(Func<RestaurantDbContext> createContext)
+internal sealed class RestaurantStore(Func<RestaurantDbContext> createContext,
+    Action? requireRead = null, Action? requireWrite = null)
 {
-    public void Initialize() => Execute(db =>
+    public void Initialize()
     {
-        db.Database.Migrate();
-        return true;
-    });
+        requireWrite?.Invoke();
+        Execute(db => { db.Database.Migrate(); return true; });
+    }
 
-    public T Read<T>(Func<RestaurantDbContext, T> query) => Execute(db =>
+    public T Read<T>(Func<RestaurantDbContext, T> query)
     {
-        db.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
-        return query(db);
-    });
+        requireRead?.Invoke();
+        return Execute(db =>
+        {
+            db.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
+            return query(db);
+        });
+    }
 
-    public void Write(Action<RestaurantDbContext> change) => Execute(db =>
+    public void Write(Action<RestaurantDbContext> change)
     {
-        using var transaction = db.Database.BeginTransaction();
-        change(db);
-        db.SaveChanges();
-        transaction.Commit();
-        return true;
-    });
+        requireWrite?.Invoke();
+        Execute(db =>
+        {
+            using var transaction = db.Database.BeginTransaction();
+            change(db);
+            db.SaveChanges();
+            transaction.Commit();
+            return true;
+        });
+    }
 
     private T Execute<T>(Func<RestaurantDbContext, T> operation)
     {

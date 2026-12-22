@@ -48,3 +48,7 @@ Sırada lisans hakkı doğrulandıktan sonra Menü Yönetimi var. Yerel `DevExpr
 ## 008A · Yönetim ekranları
 
 007E kontrol noktası `9045e4c` geliştirme dalına gönderildi. Menü ve Masa Yönetimi mevcut servislerle bütünleştirildi. Tasarım, şema ve sipariş kuralları korundu. [Yönetim sınamaları](UI_TEST_RAPORU.md) ve görsel onay sonrasında ayrı kayıtlar planlanıyor. 008B henüz başlatılmadı.
+
+## 008B · Yerel restoran operasyonları
+
+008A ve onaylı antrasit arayüz sırasıyla `0473739` ve `1591acb` ile geliştirme dalına gönderildi. Ardından üç sabit rol, sipariş girişi, fiyat içermeyen mutfak görünümü ve yerel ödeme tamamlandı. Ticari personel kayıt ve onay akışı ertelendi. 008B değişiklikleri yerel incelemeye açıktır.

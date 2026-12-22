@@ -11,6 +11,9 @@ internal sealed class Sidebar : Panel
         ("Ödeme ve Hesap", Symbol.Card), ("Yapay Zeka", Symbol.Forecast)
     ];
     private readonly ActionButton[] entries;
+    private readonly ActionButton logout = new("Oturumu Kapat", Symbol.Power, ActionStyle.Navigation);
+    private int[] allowed = Enumerable.Range(0, Pages.Length).ToArray();
+    private string? user;
 
 
     public Sidebar(Action<int> navigate)
@@ -28,6 +31,17 @@ internal sealed class Sidebar : Panel
             return button;
         }).ToArray();
         Controls.AddRange(entries);
+    }
+
+    public void SetSession(int[] pages, string account, Action close)
+    {
+        allowed = pages;
+        user = account;
+        for (int i = 0; i < entries.Length; i++) entries[i].Visible = allowed.Contains(i);
+        logout.Click += (_, _) => close();
+        Controls.Add(logout);
+        PerformLayout();
+        Invalidate();
     }
 
     public (string Title, Symbol Icon) SelectPage(int index, bool focus)
@@ -48,8 +62,9 @@ internal sealed class Sidebar : Panel
         base.OnLayout(e);
         if (entries == null) return;
         int inset = Width / 13;
-        for (int i = 0; i < entries.Length; i++)
-            entries[i].SetBounds(inset, this.Px(ItemTop(i)), Width - 2 * inset, this.Px(ButtonHeight));
+        for (int i = 0; i < allowed.Length; i++)
+            entries[allowed[i]].SetBounds(inset, this.Px(ItemTop(i)), Width - 2 * inset, this.Px(ButtonHeight));
+        if (user != null) logout.SetBounds(inset, Height - this.Px(126), Width - 2 * inset, this.Px(42));
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -62,6 +77,7 @@ internal sealed class Sidebar : Panel
         g.IconAt(Symbol.Serve, Paper, x + 6, y - 14, 28);
         g.Write("RestaurantFlow", w < 226 ? Section : Brand, Paper, x + 50, y - 23, w - x - 54, 26);
         g.Write("AI • Yönetim Sistemi", Small, OnDark, x + 50, y + 2, w - x - 54, 22);
+        if (user != null) g.Write(user, Small, OnDark, x + 6, h - 151, w - x - 12, 21);
         using var divider = new Pen(DarkRule);
         g.DrawLine(divider, x + 4, h - 78, w - x - 4, h - 78);
         g.Write("Akıllı Yönetim,", Small, OnDark, x + 6, h - 64, w - 36, 22);

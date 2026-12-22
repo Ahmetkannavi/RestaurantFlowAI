@@ -144,6 +144,8 @@ internal static class ManagementSmoke
         Require(Button("Edit").Enabled && !Button("Delete").Enabled && !Button("Toggle").Enabled && Button("ReleaseTable").Enabled
             && Get($"Table{table.Id}").AccessibleName!.Contains($"Sipariş #{order}"), "Dolu masa koruması");
         await Submit("Edit", null, ("Number", "27"), ("Seats", "9"));
+        Require(choice.SelectedIndex == 3 && Get($"Table{table.Id}").AccessibleDescription == "Seçili masa",
+            "Düzenleme sonrası filtre ve seçili masa korunmadı.");
         var occupied = app.Tables.Occupied().Single();
         Require(occupied.Id == table.Id && occupied.TableNumber == 27 && occupied.Capacity == 9
             && occupied.ActiveOrderId == order, "Dolu masa kapasitesi veya sipariş bağlantısı yanlış.");
@@ -168,5 +170,46 @@ internal static class ManagementSmoke
         choice.SelectedIndex = 2;
         Require(Get("Cards").Controls.Count == 4 && Button("Edit").Enabled, "Ödeme sonrası masa");
         Console.WriteLine("Masa formu, kapasite, numara, panel, filtre, doluluk ve geçmiş koruması geçti.");
+
+        for (int number = 32; number >= 4; number--)
+            if (number != 27) app.Tables.Create(number, 4);
+        int inactiveId = app.Tables.List().Single(t => t.TableNumber == 32).Id;
+        app.Tables.SetActive(inactiveId, false);
+        int activeOrder = app.Orders.Open(table.Id, new NewItem(item.Id, 1));
+        await Reload();
+        var panel = (FlowLayoutPanel)Get("Cards");
+        var all = Enumerable.Range(1, 32).ToArray();
+        string Counters() => Get("TableSummary").Text;
+        void Filter(int index, IEnumerable<int> expected)
+        {
+            choice.SelectedIndex = index;
+            var actual = panel.Controls.OfType<Button>().Select(b => int.Parse(b.Text.Split(' ')[1]));
+            Require(actual.SequenceEqual(expected), "Filtre eksik, yinelenen veya yanlış sırada masa gösterdi.");
+        }
+
+        Filter(4, [32]);
+        Require(Counters() == "Toplam 32     Boş 30     Dolu 1     Pasif 1", "Sayaçlar filtrelenen kartlara göre değişti.");
+        Filter(0, all);
+        Require(panel.AutoScrollPosition.Y == 0, "Tüm masalar son seçili masaya kaydı ve ilk satırları gizledi.");
+        Require(Get($"Table{inactiveId}").AccessibleDescription == "Seçili masa", "Filtre geçişinde seçim korunmadı.");
+        Filter(1, all.Where(n => n != 32));
+        Filter(2, all.Where(n => n != 27 && n != 32));
+        Filter(3, [27]);
+        Filter(0, all);
+        app.Orders.Cancel(activeOrder);
+        await Reload();
+        Require(Counters() == "Toplam 32     Boş 31     Dolu 0     Pasif 1", "İptal sonrası boş masa sayısı güncellenmedi.");
+        Filter(2, all.Where(n => n != 32));
+        app.Tables.Delete(inactiveId);
+        await Reload();
+        Filter(4, []);
+        Filter(0, all.Where(n => n != 32));
+        Console.WriteLine("Tüm masa filtreleri, sayısal sıra, kaydırma, seçim ve iptal sonrası görünüm doğrulandı.");
+
+        async Task Reload()
+        {
+            Button("Reload").PerformClick();
+            await Wait(() => Button("Add").Enabled);
+        }
     }
 }

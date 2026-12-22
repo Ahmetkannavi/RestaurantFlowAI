@@ -4,11 +4,22 @@ using RestaurantFlowAI.Domain;
 
 namespace RestaurantFlowAI.Business;
 
-internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
+internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock, Action sales, Action kitchen, Action admin)
     : IOrderService, IKitchenService, IPaymentService
 {
-    public int Open(int tableId, params NewItem[] items)
+    public int Open(int tableId, params NewItem[] items) => OpenCore(tableId, items);
+
+    public int Send(int tableId, IReadOnlyList<OrderLineDto> confirmed)
     {
+        sales();
+        var lines = confirmed.ToArray();
+        if (lines.Length == 0) throw new BusinessException("Mutfağa göndermeden önce ürün ekleyin.");
+        return OpenCore(tableId, lines.Select(line => new NewItem(line.ProductId, line.Quantity)).ToArray(), lines);
+    }
+
+    private int OpenCore(int tableId, NewItem[] items, OrderLineDto[]? confirmed = null)
+    {
+        sales();
         if (items is null || items.Any(item => item is null))
             throw new BusinessException("Geçerli sipariş kalemleri girin.");
         Order order = null!;
@@ -24,17 +35,24 @@ internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
                 TableNumberAtOpening = table.TableNumber,
                 CreatedAt = clock.GetUtcNow().UtcDateTime
             };
-            foreach (var item in items)
-                order.AddItem(RequireOrderable(db, item.ProductId), item.Quantity);
+            for (int index = 0; index < items.Length; index++)
+            {
+                var item = items[index];
+                var product = RequireOrderable(db, item.ProductId);
+                if (confirmed is not null && (confirmed[index].UnitPrice != product.Price ||
+                    confirmed[index].ProductName != product.Name))
+                    throw new BusinessException("Menü değişti. Ürünleri yenileyip taslağı kontrol edin.");
+                order.AddItem(product, item.Quantity);
+            }
             db.Orders.Add(order);
         });
         return order.Id;
     }
 
-    public void Add(int orderId, int productId, int quantity) => store.Write(db =>
+    public void Add(int orderId, int productId, int quantity) => Write(sales, db =>
         Find(db, orderId).AddItem(RequireOrderable(db, productId), quantity));
 
-    public void ChangeQuantity(int orderId, int itemId, int quantity) => store.Write(db =>
+    public void ChangeQuantity(int orderId, int itemId, int quantity) => Write(sales, db =>
     {
         var order = Find(db, orderId);
         var item = order.EditableItem(itemId);
@@ -44,12 +62,12 @@ internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
     });
 
     public void Remove(int orderId, int itemId) =>
-        store.Write(db => db.OrderItems.Remove(Find(db, orderId).EditableItem(itemId)));
+        Write(sales, db => db.OrderItems.Remove(Find(db, orderId).EditableItem(itemId)));
 
     public void Cancel(int orderId) =>
-        store.Write(db => Find(db, orderId).Cancel(clock.GetUtcNow().UtcDateTime));
+        Write(sales, db => Find(db, orderId).Cancel(clock.GetUtcNow().UtcDateTime));
 
-    public void CancelConfirmed(OrderDto confirmed) => store.Write(db =>
+    public void CancelConfirmed(OrderDto confirmed) => Write(sales, db =>
     {
         var order = WithDetails(db.Orders).SingleOrDefault(row => row.Id == confirmed.Id)
             ?? throw new BusinessException("Sipariş bulunamadı.");
@@ -61,35 +79,63 @@ internal sealed class OrderWorkflow(RestaurantStore store, TimeProvider clock)
         order.Cancel(clock.GetUtcNow().UtcDateTime);
     });
 
-    public void Start(int orderId) => store.Write(db => Find(db, orderId).StartPreparation());
+    public void Start(int orderId) => Write(kitchen, db => Find(db, orderId).StartPreparation());
 
-    public void MarkReady(int orderId) => store.Write(db => Find(db, orderId).MarkReady());
+    public void MarkReady(int orderId) => Write(kitchen, db => Find(db, orderId).MarkReady());
 
     public void Pay(int orderId, PaymentMethod method) =>
-        store.Write(db => Find(db, orderId).Pay(method, clock.GetUtcNow().UtcDateTime));
+        Write(sales, db => Find(db, orderId).Pay(method, clock.GetUtcNow().UtcDateTime));
 
     public OrderDto Bill(int orderId) => Get(orderId);
 
-    public OrderDto Get(int orderId) => store.Read(db =>
+    public OrderDto Get(int orderId) => Read(sales, db =>
         Describe(WithDetails(db.Orders).SingleOrDefault(order => order.Id == orderId)
             ?? throw new BusinessException("Sipariş bulunamadı.")));
 
-    public OrderDto? ActiveForTable(int tableId) => store.Read(db =>
+    public OrderDto? ActiveForTable(int tableId) => Read(sales, db =>
     {
         var order = WithDetails(db.ActiveOrders).SingleOrDefault(row => row.RestaurantTableId == tableId);
         return order is null ? null : Describe(order);
     });
 
-    public IReadOnlyList<OrderDto> Active() => store.Read(db =>
+    public IReadOnlyList<OrderDto> Active() => Read(sales, db =>
         WithDetails(db.ActiveOrders).OrderBy(order => order.CreatedAt).ThenBy(order => order.Id)
             .AsEnumerable().Select(Describe).ToList());
 
-    public IReadOnlyList<OrderDto> History() => store.Read(db =>
+    public IReadOnlyList<OrderDto> History() => Read(admin, db =>
         WithDetails(db.Orders).Where(order => order.ClosedAt != null)
             .OrderByDescending(order => order.ClosedAt).ThenByDescending(order => order.Id)
             .AsEnumerable().Select(Describe).ToList());
 
+    private void Write(Action require, Action<RestaurantDbContext> action)
+    {
+        require();
+        store.Write(action);
+    }
+
+    private T Read<T>(Action require, Func<RestaurantDbContext, T> query)
+    {
+        require();
+        return store.Read(query);
+    }
+
     public IReadOnlyList<OrderDto> List(OrderStatus status)
+    {
+        admin();
+        return ReadKitchen(status);
+    }
+
+    public IReadOnlyList<KitchenTicket> Tickets()
+    {
+        kitchen();
+        return store.Read(db => WithDetails(db.ActiveOrders).OrderBy(order => order.CreatedAt).ThenBy(order => order.Id)
+            .AsEnumerable().Select(order => new KitchenTicket(order.Id,
+                order.TableNumberAtOpening ?? order.RestaurantTable.TableNumber, RestaurantTime.Local(order.CreatedAt), order.Status,
+                order.Items.OrderBy(item => item.Id).Select(item => new KitchenLine(
+                    item.ProductNameAtOrder ?? item.Product.Name, item.Quantity)).ToArray())).ToArray());
+    }
+
+    private IReadOnlyList<OrderDto> ReadKitchen(OrderStatus status)
     {
         if (status is not (OrderStatus.Pending or OrderStatus.Preparing or OrderStatus.Ready))
             throw new BusinessException("Mutfak için bekleyen, hazırlanan veya hazır siparişleri seçin.");
