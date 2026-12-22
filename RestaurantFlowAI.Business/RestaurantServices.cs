@@ -38,7 +38,7 @@ public sealed class RestaurantServices
         Kitchen = workflow;
         Payments = workflow;
         Dashboard = new DashboardService(store, clock);
-        Forecasts = new SalesForecastService(store, clock);
+        Forecasts = new SalesForecastService(store, clock, Admin);
     }
 }
 

@@ -59,6 +59,7 @@ public sealed class RoleAccountTests
             using var waiter = await accounts.SignInAsync(StaffRole.Waiter, "garson", passwords[1]);
             var sales = waiter.OpenWorkspace(database.Open);
             Assert.Throws<BusinessException>(() => sales.Dashboard.Get());
+            Assert.Throws<BusinessException>(() => sales.Forecasts.ForecastDemo());
             Assert.Throws<BusinessException>(() => sales.Products.SetPrice(1, 100m));
             Assert.Throws<BusinessException>(() => sales.Tables.Delete(1));
             var products = sales.Products.List().Where(p => p.CanOrder).Take(2).ToArray();
@@ -103,6 +104,7 @@ public sealed class RoleAccountTests
 
             using var administrator = await accounts.SignInAsync(StaffRole.Administrator, "yonetici", passwords[0]);
             var manager = administrator.OpenWorkspace(database.Open);
+            Assert.Equal(SalesSource.SyntheticDemo, manager.Forecasts.ForecastDemo().Source);
             var paid = Assert.Single(manager.Orders.History(), order => order.Id == id);
             Assert.Equal(PaymentMethod.Card, paid.PaymentMethod);
             Assert.Equal(total, paid.Total);

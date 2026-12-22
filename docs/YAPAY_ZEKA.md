@@ -1,5 +1,7 @@
 # Yapay Zeka Destekli Günlük Satış Tahmini
 
+Yönetici oturumunda **Yapay Zeka** menüsünü açın. Restoran verilerini veya sentetik gösterim verisini seçip **Tahmini Çalıştır** düğmesine basın. Akademik gösterim oturumunda ilk seçenek gösterim veritabanındaki ödenmiş siparişleri kullanır. Sentetik seçenek veritabanına kayıt eklemez. Ekranda hedef tarih, tahmini ciro ve geçmiş değerlendirmesi için modelin ve haftalık kıyasın MAE ve RMSE değerleri görünür. Gerçek geçmiş yetersizse ekran servis mesajını gösterir. Sentetik veriye geçmek için kaynağı yeniden seçin.
+
 `ISalesForecastService.ForecastToday()` Türkiye saatine göre bugünün toplam satışını tahmin eder. Dünden geriye en fazla 365 tamamlanmış gün içindeki ilk ödemeden başlar. Yalnızca `Paid` siparişlerin kapanış günü ve kalem tutarları kullanılır. Aradaki kayıtsız günlerin cirosu sıfır kabul edilir. Bugünkü kısmi satışlar dışarıda kalır.
 
 En az **56 ardışık takvim günü** ve ilk yedi günle son 14 gün çıkarıldıktan sonra eğitimde en az **21 pozitif satış günü** gerekir. Geçmiş yetersizse servis Türkçe hata döndürür. Gösterim verisine geçmek ayrı ve açık bir seçimdir.

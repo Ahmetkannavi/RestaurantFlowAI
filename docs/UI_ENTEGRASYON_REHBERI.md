@@ -1,6 +1,6 @@
 # Windows Forms entegrasyonu
 
-008B sürümünde Kontrol Paneli, Menü, Masa, Sipariş, Mutfak ve Ödeme ekranları Windows Forms ile çalışır. Yapay zeka ekranı yer tutucudur. `DevExpress.Win 26.1.5` çalışma zamanı 007A aşamasında doğrulandı. Başvuru önizlemede kapalıdır. DevExpress geliştirme hakkı ve görsel tasarımcı desteği ayrıca doğrulanmalıdır. [Lisans](../README.md#devexpress-ve-lisans) · [Tasarım sistemi](TASARIM_SISTEMI.md)
+008B sürümünde Kontrol Paneli, Menü, Masa, Sipariş, Mutfak ve Ödeme ekranları Windows Forms ile çalışır. Yapay Zeka ekranı yöneticiye satış tahmini sunar. `DevExpress.Win 26.1.5` çalışma zamanı 007A aşamasında doğrulandı. Başvuru önizlemede kapalıdır. DevExpress geliştirme hakkı ve görsel tasarımcı desteği ayrıca doğrulanmalıdır. [Lisans](../README.md#devexpress-ve-lisans) · [Tasarım sistemi](TASARIM_SISTEMI.md)
 
 ## Modern Red Hospitality
 

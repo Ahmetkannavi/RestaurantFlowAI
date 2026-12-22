@@ -20,7 +20,7 @@ public interface ISalesForecastService
     SalesForecast ForecastDemo();
 }
 
-internal sealed class SalesForecastService(RestaurantStore store, TimeProvider clock) : ISalesForecastService
+internal sealed class SalesForecastService(RestaurantStore store, TimeProvider clock, Action requireAdministrator) : ISalesForecastService
 {
     public SalesForecast ForecastToday()
     {
@@ -41,6 +41,9 @@ internal sealed class SalesForecastService(RestaurantStore store, TimeProvider c
         return DailySalesModel.Forecast(series, SalesSource.PaidOrders);
     }
 
-    public SalesForecast ForecastDemo() =>
-        DailySalesModel.Forecast(DemoSales.Generate(), SalesSource.SyntheticDemo);
+    public SalesForecast ForecastDemo()
+    {
+        requireAdministrator();
+        return DailySalesModel.Forecast(DemoSales.Generate(), SalesSource.SyntheticDemo);
+    }
 }

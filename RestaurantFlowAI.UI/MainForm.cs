@@ -15,6 +15,7 @@ public partial class MainForm : Form
     private readonly OrderPage? orders;
     private readonly KitchenPage? kitchen;
     private readonly PaymentPage? payment;
+    private readonly ForecastPage? forecast;
     private readonly System.Windows.Forms.Timer poll = new() { Interval = 8000 };
     private int[] allowed = [0, 1, 2, 3, 4, 5, 6];
     private readonly bool academicDemo;
@@ -38,7 +39,8 @@ public partial class MainForm : Form
         {
             catalog = new MenuPage(services.Categories, services.Products) { TabIndex = 2 };
             tables = new TablePage(services.Tables, services.Orders, RefreshAfterTableChangeAsync, OpenPayment) { TabIndex = 2 };
-            Controls.AddRange([catalog, tables]);
+            forecast = new ForecastPage(services.Forecasts, academicDemo) { TabIndex = 2 };
+            Controls.AddRange([catalog, tables, forecast]);
         }
         if (role != StaffRole.Cook)
         {
@@ -128,6 +130,7 @@ public partial class MainForm : Form
         if (orders != null) orders.Bounds = dashboard.Bounds;
         if (kitchen != null) kitchen.Bounds = dashboard.Bounds;
         if (payment != null) payment.Bounds = dashboard.Bounds;
+        if (forecast != null) forecast.Bounds = dashboard.Bounds;
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -159,6 +162,12 @@ public partial class MainForm : Form
         if (orders != null) orders.Visible = index == 3;
         if (kitchen != null) kitchen.Visible = index == 4;
         if (payment != null) payment.Visible = index == 5;
+        if (forecast != null) forecast.Visible = index == 6;
+        if (index == 6 && forecast != null)
+        {
+            notice.Visible = dashboard.Visible = false;
+            return;
+        }
         if (Operation is { } operations)
         {
             notice.Visible = dashboard.Visible = false;

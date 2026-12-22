@@ -86,6 +86,27 @@ internal static class ManagementSmoke
 
         await Task.Yield();
         await Wait(() => Button("Reload").Enabled);
+        Button("Page6").PerformClick();
+        var source = (ComboBox)Get("ForecastSource");
+        var runForecast = Button("RunForecast");
+        var forecastStatus = Get("ForecastStatus");
+        Require(source.SelectedIndex == -1 && !runForecast.Enabled, "Tahmin kaynağı açıkça seçilmeli.");
+        source.SelectedIndex = 0;
+        runForecast.PerformClick();
+        await Wait(() => runForecast.Enabled);
+        Require(forecastStatus.Text.Contains("ödenmiş sipariş geçmişi gerekiyor"), "Yetersiz geçmiş uyarısı gösterilmedi.");
+        source.SelectedIndex = 1;
+        runForecast.PerformClick();
+        await Wait(() => runForecast.Enabled);
+        Require(forecastStatus.Text.Contains("Sentetik gösterim verisi") && Get("ForecastAmount").Text.Contains('₺')
+            && Get("ForecastDetails").Text.Contains("27 Nisan 2026")
+            && Get("ForecastErrors").Text.Contains("Önceki haftanın aynı günü: MAE")
+            && Get("ForecastErrors").Text.Contains("RMSE"), "Sentetik tahmin, hedef gün veya kıyas değerleri eksik.");
+        Console.WriteLine($"{Get("ForecastDetails").Text}, {Get("ForecastAmount").Text}\n{Get("ForecastErrors").Text}");
+        source.SelectedIndex = 0;
+        Require(!form.Controls.Find("ForecastAmount", true).Single().Visible && app.Orders.History().Count == 0,
+            "Kaynak değişince sonuç temizlenmedi veya gösterim kayıt oluşturdu.");
+        Console.WriteLine("Tahmin ekranı, yetersiz veri ve sentetik gösterim doğrulandı.");
         Button("Page1").PerformClick();
         await Wait(() => Button("Add").Enabled);
         Button("Categories").PerformClick();

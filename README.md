@@ -6,7 +6,7 @@
 
 Menü ve masa yönetimi, sipariş, mutfak, yerel ödeme kaydı ve kontrol paneli servisleri SQLite üzerinde çalışır. ML.NET ile günlük ciro tahmini için ödenmiş sipariş geçmişi veya açıkça seçilen sentetik gösterim kullanılabilir.
 
-**008B masaüstü uygulaması** — Yönetici, garson ve aşçı kendi ortak rol hesabıyla giriş yapar. Yönetici mevcut paneli, yönetim ekranlarını ve operasyonları açar. Garson sipariş ve ödeme ekranlarını, aşçı mutfak ekranını kullanır. F5 verileri yeniler. Yapay zeka ekranı sonraki aşamadadır.
+**008B masaüstü uygulaması** — Yönetici, garson ve aşçı kendi ortak rol hesabıyla giriş yapar. Yönetici mevcut paneli, yönetim ekranlarını ve operasyonları açar. Garson sipariş ve ödeme ekranlarını, aşçı mutfak ekranını kullanır. F5 verileri yeniler. Yönetici, **Yapay Zeka** ekranında veri kaynağını seçip **Tahmini Çalıştır** düğmesiyle günlük ciro tahminini alabilir.
 
 **Veri güvenliği** — Normal çalıştırmada yönetim ekranları yerel veritabanına yazar. Önce kurulum geçişlerini tamamlayın. Denemelerde aşağıdaki geçici veritabanı sınamalarını kullanın.
 
