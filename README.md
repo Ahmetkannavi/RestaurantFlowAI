@@ -63,3 +63,8 @@ Varsayılan konum `%LOCALAPPDATA%\RestaurantFlowAI\restaurantflowai.db`. İlk ku
 - [Mimari](docs/MIMARI.md) · [OOP ilkeleri](docs/OOP_PRENSIPLERI.md) · [Veritabanı](docs/VERITABANI.md)
 - [İş kuralları](docs/IS_KURALLARI.md) · [Satış tahmini ve ölçümler](docs/YAPAY_ZEKA.md)
 - [Test raporu](docs/TEST_RAPORU.md) · [Teknik borç](docs/TEKNIK_BORC.md) · [UI entegrasyon rehberi](docs/UI_ENTEGRASYON_REHBERI.md)
+- [Yerel kurulum ve dağıtım kısıtları](docs/KURULUM.md)
+
+Uygulama içinde PDF dışa aktarma özelliği bulunmamaktadır; Word proje raporunun
+PDF'ye dönüştürülmesi uygulamanın PDF çıktısı olarak değerlendirilmez. Setup/MSI
+paketi de lisans kısıtları nedeniyle üretilmemiştir.
